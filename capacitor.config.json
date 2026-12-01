@@ -1,0 +1,8 @@
+{
+  "appId": "com.minhashqs.app",
+  "appName": "Minhas HQs",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}
