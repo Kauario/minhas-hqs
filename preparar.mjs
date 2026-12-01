@@ -29,11 +29,13 @@ await build({
   },
   alias: {
     events: 'events',
-    buffer: 'buffer'
+    buffer: 'buffer',
+    crypto: 'crypto-browserify',
+    stream: 'stream-browserify'
   },
   external: [
-    'fs', 'net', 'tls', 'os', 'path', 'crypto', 'child_process', 'readline',
-    'stream', 'zlib', 'util', 'http', 'https', 'url', 'dns', 'worker_threads',
+    'fs', 'net', 'tls', 'os', 'path', 'child_process', 'readline',
+    'zlib', 'util', 'http', 'https', 'url', 'dns', 'worker_threads',
     'assert', 'constants', 'timers', 'tty', 'vm', 'querystring', 'string_decoder'
   ]
 });
