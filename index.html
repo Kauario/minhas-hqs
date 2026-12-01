@@ -194,6 +194,7 @@ input[type=password]{font:inherit;width:100%;padding:10px 12px;border:3px solid 
 var $=function(i){return document.getElementById(i)};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(function(){t.style.display='none'},2600)}
+var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 
 /* ---------- configurações ---------- */
 var S={theme:'',acc:'#d62828',fitH:false,rtl:false,gb:true,sw:'',curl:false,br:100,gs:'n',bl:true};
@@ -255,7 +256,7 @@ async function pagesOf(buf){
   list.sort(function(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'})});
   return list;
 }
-async function coverOf(list){try{var b=await list[0].get(),bm=await createImageBitmap(new Blob([b])),w=220,h=Math.round(bm.height*w/bm.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0,w,h);return c.toDataURL('image/jpeg',.7)}catch(e){return ''}}
+async function coverOf(list){try{var b=await list[0].get(),bm=await createImageBitmap(new Blob([b])),w=220,h=Math.round(bm.height*w/bm.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0,w,h);if(bm.close)bm.close();return c.toDataURL('image/jpeg',.7)}catch(e){return ''}}
 var PG=null;
 async function toCbz(list){var z=new JSZip(),i,e;
   for(i=0;i<list.length;i++){e=((list[i].name.match(/\.(\w+)$/)||[])[1]||'jpg').toLowerCase();
@@ -286,7 +287,7 @@ $('fileCad').onchange=async function(e){var f=e.target.files[0];e.target.value='
     $('fT').value=g.title;$('fV').value=g.volume;$('fC').value=g.chapter;$('fA').value=g.author;
     $('cadCover').src=info.cover;$('cadInfo').textContent=f.name+' · '+info.pages+' páginas';
     $('cadForm').style.display='block';$('cadSt').textContent='Arquivo compatível.'}
-  catch(err){pend=null;$('cadSt').textContent=err.message}};
+  catch(err){PG=null;pend=null;$('cadSt').textContent=err.message}};
 $('cadCancel').onclick=function(){pend=null;$('cadForm').style.display='none';$('cadSt').textContent='Nenhum arquivo escolhido.'};
 $('cadSave').onclick=async function(){if(!pend)return;
   try{await saveRec(pend.f,{title:$('fT').value.trim(),volume:$('fV').value.trim(),chapter:$('fC').value.trim(),author:$('fA').value.trim()},pend.info);
@@ -335,7 +336,7 @@ $('wipeNo').onclick=function(){var b=$('wipe');b.dataset.s='';b.textContent='Apa
 $('fileDrv').onchange=async function(e){var fs=Array.prototype.slice.call(e.target.files);e.target.value='';var ok=0,bad=[];
   for(var i=0;i<fs.length;i++){$('drvSt').textContent='Importando '+(i+1)+' de '+fs.length+'…';PG=function(a,b){$('drvSt').textContent='Convertendo CBR '+(i+1)+'/'+fs.length+' · '+a+'/'+b};
     try{await saveRec(fs[i],guess(fs[i].name),await analyze(fs[i]));ok++}catch(err){bad.push(fs[i].name)}}
-  $('drvSt').textContent=ok+' importados.'+(bad.length?' Falharam: '+bad.join(', ')+'.':'');if(ok)toast('Importação concluída')};
+  PG=null;$('drvSt').textContent=ok+' importados.'+(bad.length?' Falharam: '+bad.join(', ')+'.':'');if(ok)toast('Importação concluída')};
 
 /* ---------- importar por link (somente CBZ/CBR) ---------- */
 function directUrl(u){var m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/open\?id=([\w-]+)/);return m?'https://drive.google.com/uc?export=download&id='+m[1]:u}
@@ -354,15 +355,14 @@ async function getLink(u,st,tag){
 async function impFiles(fs,st){var ok=0,bad=[];
   for(var i=0;i<fs.length;i++){st.textContent='Importando '+(i+1)+' de '+fs.length+'…';PG=function(a,b){st.textContent='Convertendo CBR '+(i+1)+'/'+fs.length+' · '+a+'/'+b};
     try{await saveRec(fs[i],guess(fs[i].name),await analyze(fs[i]));ok++}catch(err){bad.push(fs[i].name)}}
-  st.textContent=ok+' importados.'+(bad.length?' Falharam: '+bad.join(', ')+'.':'');if(ok)toast('Importação concluída')}
+  PG=null;st.textContent=ok+' importados.'+(bad.length?' Falharam: '+bad.join(', ')+'.':'');if(ok)toast('Importação concluída')}
 $('lnkGo').onclick=async function(){var us=$('lnk').value.split(/\s+/).filter(Boolean),st=$('lnkSt'),fs=[],bad=[];if(!us.length)return;
   for(var i=0;i<us.length;i++){try{fs.push(await getLink(us[i],st,'Baixando '+(i+1)+' de '+us.length+'… '))}catch(err){bad.push(us[i]+' ('+((err&&err.message)||'erro')+')')}}
   if(fs.length){await impFiles(fs,st);$('lnk').value=''}
   if(bad.length)st.textContent+=' Não baixei: '+bad.join('; ')+'. Se for bloqueio do navegador (CORS), no APK ative o HTTP nativo do Capacitor.'};
-/* gancho para o APK: o plugin de "compartilhar/abrir com" chama window.hqImportFiles([File,...]) */
 window.hqImportFiles=function(fs){show('drv');return impFiles(Array.prototype.slice.call(fs),$('drvSt'))};
 
-/* ---------- telegram (conta conectada; o cliente vem do adaptador hqtg-adapter.js) ---------- */
+/* ---------- telegram ---------- */
 var TG=function(){return window.HQTG};
 function tgParse(u){u=(u||'').trim();
   var m=u.match(/(?:https?:\/\/)?t\.me\/c\/(\d+)\/(?:\d+\/)?(\d+)/i);if(m)return{priv:true,chat:m[1],id:+m[2]};
@@ -409,7 +409,7 @@ async function openReader(r){rid=r.id;try{localStorage.setItem('hq:last',r.id)}c
   try{pages=await pagesOf(await r.blob.arrayBuffer());
     if(pages.viaRar){PG=function(i,n){$('msg').textContent='Convertendo o CBR para abrir mais rápido (só desta vez)… '+i+'/'+n};
       try{var nb=await toCbz(pages);r.blob=nb;await put(r);pages=await pagesOf(await nb.arrayBuffer())}catch(e){}PG=null}
-    $('sl').max=pages.length;var p=pos();await go(isNaN(p)?0:Math.min(p,pages.length-1));tip()}catch(err){$('msg').textContent=err.message}}
+    $('sl').max=pages.length;var p=pos();await go(isNaN(p)?0:Math.min(p,pages.length-1));tip()}catch(err){PG=null;$('msg').textContent=err.message}}
 function tip(){try{if(localStorage.getItem('hq:tip'))return;localStorage.setItem('hq:tip','1')}catch(e){}toast('Pinça ou toque duplo = zoom · segure o dedo = lupa')}
 function load(i){if(i<0||i>=pages.length)return Promise.resolve(null);if(!cache[i])cache[i]=pages[i].get().then(function(b){return toData(b,pages[i].name)});return cache[i]}
 async function go(i){if(i<0||i>=pages.length)return;cur=i;pgBusy=true;pgT=Date.now();FL=[];pos(i);$('sl').value=i+1;$('cnt').textContent=(i+1)+' de '+pages.length;$('msg').hidden=false;$('msg').textContent='Carregando página…';$('pic').hidden=true;
@@ -422,13 +422,11 @@ async function go(i){if(i<0||i>=pages.length)return;cur=i;pgBusy=true;pgT=Date.n
 function closeReader(fromPop){wake(false);resetZoom();$('rd').classList.remove('on');document.body.style.overflow='';dropCache();pages=[];if(!fromPop&&hp){hp=false;try{history.back()}catch(e){}}}
 $('rdx').onclick=function(){closeReader(false)};
 $('next').onclick=function(){advance(1)};$('prev').onclick=function(){advance(-1)};
-/* toque nas laterais vira a página; espera um instante para não virar no toque duplo (zoom) */
 var zoneT=0,noClick=0;
 function turn(d){if(Date.now()-noClick<500)return;clearTimeout(zoneT);zoneT=setTimeout(function(){zoneT=0;advance(d)},240)}
 $('zr').onclick=function(){turn(S.rtl?-1:1)};$('zl').onclick=function(){turn(S.rtl?1:-1)};
 $('sl').oninput=function(){go(parseInt(this.value,10)-1)};
 addEventListener('keydown',function(e){if(!$('rd').classList.contains('on'))return;if(e.key==='ArrowRight')advance(1);if(e.key==='ArrowLeft')advance(-1);if(e.key==='Escape'){if(Z.on)exitZoom();else closeReader(false)}});
-/* botão voltar do Android (WebView): fecha o zoom e depois o leitor */
 addEventListener('popstate',function(){hp=false;if(!$('rd').classList.contains('on'))return;if(Z.on){exitZoom();try{history.pushState({hq:1},'');hp=true}catch(e){}}else closeReader(true)});
 
 /* ---------- zoom (botão, pinça, toque duplo) e lupa (segurar o dedo) ---------- */
@@ -507,14 +505,14 @@ function tend(e){
     else swipe(g,c.clientX-g.sx,c.clientY-g.sy)}}
 rd.addEventListener('touchend',tend,{passive:false});
 rd.addEventListener('touchcancel',function(){clearTimeout(lensT);endLens();if(G&&G.m==='p'){if(Z.s<1.08)exitZoom();else{clampZ();draw(true)}}G=null});
-/* mouse (testes no computador) */
 var md=null;
 zv.addEventListener('mousedown',function(e){md={x:e.clientX,y:e.clientY}});
 addEventListener('mousemove',function(e){if(!md||!Z.on)return;Z.x+=e.clientX-md.x;Z.y+=e.clientY-md.y;md={x:e.clientX,y:e.clientY};clampZ();draw(false)});
 addEventListener('mouseup',function(){md=null});
 zv.addEventListener('wheel',function(e){e.preventDefault();var ns=Math.max(1,Math.min(6,Z.s*(e.deltaY<0?1.15:1/1.15)));zoomAt(ns,e.clientX,e.clientY);clampZ();draw(false)},{passive:false});
 zv.addEventListener('dblclick',function(e){if(Date.now()-noClick>600)toggleZoom(e.clientX,e.clientY)});
-/* ---------- leitura guiada: quadros e balões ---------- */
+
+/* ---------- leitura guiada: quadros ---------- */
 var gm=0,FL=[],fi=-1,AN={},arr='';
 function glabel(){var b=$('gbtn');b.textContent='🎯';b.setAttribute('aria-pressed',!!gm)}
 function analyze2(img){
@@ -603,7 +601,6 @@ function step(d){if(busy())return;
   if(n>=FL.length){if(cur<pages.length-1){turnPage(1,'s')}return}
   fi=n;showFocus()}
 function advance(d){if(gm)step(d);else turnPage(d)}
-var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 async function turnPage(d,a){
   var n=cur+d;if(busy()||n<0||n>=pages.length)return;
   if(!S.curl){arr=a||'';await go(n);return}
@@ -640,6 +637,7 @@ $('gbtn').onclick=function(){
     toast(first?'Toque num quadro para ampliar · setas: próximo':'Leitura guiada ligada')}
   else if(fi>=0)overview();
   else{gm=0;glabel();FL=[];fi=-1;zh.textContent='';exitZoom();$('cnt').textContent=(cur+1)+' de '+pages.length}};
+
 /* ---------- extras ---------- */
 var wl=null;
 function wake(on){try{if(on){if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}else if(wl){wl.release();wl=null}}catch(e){}}
