@@ -41,6 +41,8 @@ jobs:
           npx cap add android
           npx cap sync android
           sed -i 's/<manifest /<manifest android:installLocation="auto" /' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<application /<application android:requestLegacyExternalStorage="true" /' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application #<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <application #' android/app/src/main/AndroidManifest.xml
       - name: Compilar o APK
         run: |
           cd android
