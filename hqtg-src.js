@@ -13,12 +13,28 @@ const del = (k) => Preferences.remove({ key: k });
 let client = null, creds = null, pend = null;
 
 async function ensure() {
-  if (client) return client;
+  if (client && client.connected) return client;
   const apiId = parseInt(await get(K.id), 10), apiHash = await get(K.hash);
   if (!apiId || !apiHash) throw new Error('informe api_id e api_hash primeiro');
   creds = { apiId, apiHash };
-  client = new TelegramClient(new StringSession((await get(K.ses)) || ''), apiId, apiHash, { connectionRetries: 5, useWSS: true });
-  await client.connect();
+  if (!client) {
+    client = new TelegramClient(
+      new StringSession((await get(K.ses)) || ''),
+      apiId,
+      apiHash,
+      { connectionRetries: 5, useWSS: true }
+    );
+  }
+  try {
+    await client.connect();
+  } catch (e) {
+    client = null;
+    throw e;
+  }
+  if (!client.connected) {
+    client = null;
+    throw new Error('não foi possível conectar aos servidores do Telegram');
+  }
   return client;
 }
 
