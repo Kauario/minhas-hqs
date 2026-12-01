@@ -17,8 +17,14 @@ try {
 // 2) empacota o cliente do Telegram; se falhar, fica o adaptador vazio e o app continua funcionando
 try {
   await build({
-    entryPoints: ['hqtg-src.js'], bundle: true, format: 'iife', platform: 'browser', target: 'chrome80',
-    outfile: 'hqtg-adapter.js', logLevel: 'error',
+    entryPoints: ['hqtg-src.js'],
+    bundle: true,
+    format: 'iife',
+    platform: 'browser',
+    target: 'chrome80',
+    inject: ['./shim.js'],
+    outfile: 'hqtg-adapter.js',
+    logLevel: 'error',
     define: { global: 'globalThis', 'process.env.NODE_ENV': '"production"' },
     external: ['fs', 'net', 'tls', 'os', 'path', 'crypto', 'child_process', 'readline', 'stream', 'zlib',
       'util', 'http', 'https', 'url', 'dns', 'worker_threads']
