@@ -46,8 +46,19 @@ jobs:
       - name: Compilar o APK
         run: |
           cd android
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" app/build.gradle
+          grep -E "versionCode|versionName" app/build.gradle
           chmod +x gradlew
           ./gradlew assembleDebug
+      - name: Conferir assinatura do APK
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $APKSIGNER verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | tee cert.txt
+          EXPECT=$(keytool -list -v -keystore debug.keystore -storepass android | grep 'SHA256:' | head -1 | sed 's/.*SHA256: //' | tr -d ':' | tr 'A-F' 'a-f')
+          GOT=$(grep 'certificate SHA-256 digest' cert.txt | head -1 | sed 's/.*: //')
+          echo "esperado: $EXPECT"
+          echo "obtido:   $GOT"
+          [ "$EXPECT" = "$GOT" ] || { echo "ERRO: o APK NÃO foi assinado com a chave fixa (debug.keystore)"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: MinhasHQs-apk
