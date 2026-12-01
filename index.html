@@ -168,7 +168,7 @@ input[type=password]{font:inherit;width:100%;padding:10px 12px;border:3px solid 
     <div id="tgP" style="display:none"><label class="f" for="tgPh" style="margin-top:0">Telefone com código do país</label><input type="text" id="tgPh" inputmode="tel" placeholder="+55…" autocomplete="off"><div class="row" style="margin-top:10px"><button class="p" id="tgPs">Enviar código</button></div></div>
     <div id="tgK" style="display:none"><label class="f" for="tgCd" style="margin-top:0">Código recebido no Telegram</label><input type="text" id="tgCd" inputmode="numeric" autocomplete="one-time-code"><div class="row" style="margin-top:10px"><button class="p" id="tgKs">Entrar</button></div></div>
     <div id="tgW" style="display:none"><label class="f" for="tgPw" style="margin-top:0">Senha da verificação em duas etapas</label><input type="password" id="tgPw" autocomplete="off"><div class="row" style="margin-top:10px"><button class="p" id="tgWs">Confirmar</button></div></div>
-    <div id="tgL" style="display:none"><p class="sub" style="margin:0 0 10px">Cole links t.me na caixa “Importar por link” acima. Os arquivos são baixados um por vez.</p><button id="tgOut">Sair da conta</button></div>
+    <div id="tgL" style="display:none"><p class="sub" style="margin:0 0 10px">Cole links t.me na caixa “Importar por link” acima. Os arquivos são baixados um por vez.</p><label class="f" for="tgQ" style="margin-top:0">Buscar nos meus grupos</label><div class="row"><input type="search" id="tgQ" placeholder="Ex.: Cavaleiro da Lua HQ" style="flex:1;min-width:0"><button class="p" id="tgQs">Buscar</button></div><p class="sub" id="tgQi" style="margin:8px 0"></p><div id="tgQr" style="margin-bottom:12px"></div><button id="tgOut">Sair da conta</button></div>
     <p class="sub" id="tgEr" style="color:#c0392b;margin:10px 0 0"></p></div>
 </section>
 
@@ -388,6 +388,25 @@ $('tgPs').onclick=function(){tgRun(async function(){await TG().sendCode($('tgPh'
 $('tgKs').onclick=function(){tgRun(async function(){var r=await TG().signIn($('tgCd').value.trim());$('tgCd').value='';tgStage(r&&r.needPassword?'pass':'in')})};
 $('tgWs').onclick=function(){tgRun(async function(){await TG().checkPassword($('tgPw').value);$('tgPw').value='';tgStage('in')})};
 $('tgOut').onclick=function(){tgRun(async function(){await TG().signOut();tgStage('phone')})};
+
+/* ---------- busca no telegram ---------- */
+function fmtMB(n){return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+$('tgQs').onclick=function(){tgRun(async function(){
+  var q=$('tgQ').value.trim(),box=$('tgQr'),inf=$('tgQi');if(!q)return;box.textContent='';
+  if(!TG()||typeof TG().search!=='function')throw new Error('esta versão do cliente do Telegram não tem busca; atualize o app');
+  inf.textContent='Buscando…';var r=await TG().search(q),its=(r&&r.items)||[];
+  if(!its.length){inf.textContent='Nada encontrado em CBZ ou CBR. A busca olha o texto da mensagem e o nome do arquivo; tente menos palavras.';return}
+  inf.textContent=its.length+' arquivo(s) encontrado(s).';
+  its.forEach(function(it){var row=el('div','item'),m=el('div','m');m.appendChild(el('b',null,it.name));
+    var sp=el('span',null,it.chat+' · '+fmtMB(it.size)+' · '+new Date(it.date*1000).toLocaleDateString('pt-BR'));m.appendChild(sp);row.appendChild(m);
+    var b=el('button','p','Importar');b.onclick=async function(){
+      b.disabled=true;$('tgEr').textContent='';
+      try{var out=await TG().fetch(it.key,it.id,{onProgress:function(d,t){b.textContent=t?Math.round(d*100/t)+'%':fmtMB(d)}});
+        b.textContent='Salvando…';var f=await asComic(out.blob,out.name||it.name);
+        await saveRec(f,guess(f.name),await analyze(f));b.textContent='Importado ✓';toast('Importado para a biblioteca')}
+      catch(err){b.disabled=false;b.textContent='Importar';$('tgEr').textContent='Erro: '+((err&&err.message)||err)}};
+    row.appendChild(b);box.appendChild(row)})})};
+$('tgQ').addEventListener('keydown',function(e){if(e.key==='Enter')$('tgQs').click()});
 
 /* ---------- pesquisa ---------- */
 async function renderSea(){var box=$('res');box.textContent='';var q=norm($('q').value);
