@@ -29,6 +29,8 @@ jobs:
           fi
       - name: Instalar dependências
         run: npm install
+      - name: Empacotar o cliente do Telegram
+        run: node preparar.mjs
       - name: Montar a pasta www
         run: |
           mkdir -p www
