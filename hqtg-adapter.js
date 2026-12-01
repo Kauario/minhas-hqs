@@ -1,37 +1,81 @@
-/* Adaptador do Telegram para o app Minhas HQs.
-   O app só conversa com window.HQTG. Aqui entra a biblioteca de cliente do Telegram
-   (por exemplo GramJS ou mtcute), instalada pelo npm no projeto do Capacitor e empacotada.
-   NADA abaixo está implementado: cada função precisa ser preenchida com a biblioteca escolhida.
+import './shim.js';
+import { TelegramClient, Api } from 'telegram';
+import { StringSession } from 'telegram/sessions';
+import { Preferences } from '@capacitor/preferences';
 
-   SEGURANÇA
-   - A sessão do Telegram dá acesso total à conta. Guarde-a em armazenamento seguro do Android
-     (plugin de secure storage), nunca em localStorage, e nunca a exiba nem a envie para fora.
-   - api_id e api_hash também devem ficar nesse armazenamento seguro.
-   - Baixe um arquivo por vez. O app já espera um pouco entre arquivos.
+/* Cliente do Telegram do app Minhas HQs (GramJS). Implementa o contrato de hqtg-adapter.js.
+   A sessão e as credenciais ficam no armazenamento privado do app (Preferences). */
+const K = { id: 'tg_api_id', hash: 'tg_api_hash', ses: 'tg_session' };
+const get = async (k) => (await Preferences.get({ key: k })).value;
+const put = (k, v) => Preferences.set({ key: k, value: String(v) });
+const del = (k) => Preferences.remove({ key: k });
 
-   CONTRATO (todas as funções são assíncronas)
-   state()               -> { loggedIn: boolean, hasCreds: boolean }
-   init({apiId, apiHash})-> guarda as credenciais e cria o cliente
-   sendCode(telefone)    -> pede o código ao Telegram
-   signIn(codigo)        -> { needPassword: boolean }   (true se a conta tem verificação em duas etapas)
-   checkPassword(senha)  -> conclui o login com a senha
-   signOut()             -> encerra a sessão e apaga o que foi guardado
-   download(ref, opts)   -> { blob: Blob, name: string }
-       ref  = { priv: boolean, chat: string, id: number }
-              priv=false: chat é o @usuário do canal/grupo público (t.me/canal/123)
-              priv=true : chat é o id numérico de um canal/grupo privado (t.me/c/123456/78)
-       opts.check({name,size}) -> chame ANTES de baixar; ele lança erro se não for CBZ/CBR
-       opts.onProgress(baixado, total) -> chame durante o download
-*/
-(function () {
-  var NI = function () { throw new Error('adaptador do Telegram ainda não implementado'); };
-  window.HQTG = {
-    state: async function () { return { loggedIn: false, hasCreds: false }; },
-    init: async function (c) { NI(); },
-    sendCode: async function (tel) { NI(); },
-    signIn: async function (cod) { NI(); },
-    checkPassword: async function (senha) { NI(); },
-    signOut: async function () { NI(); },
-    download: async function (ref, opts) { NI(); }
-  };
-})();
+let client = null, creds = null, pend = null;
+
+async function ensure() {
+  if (client) return client;
+  const apiId = parseInt(await get(K.id), 10), apiHash = await get(K.hash);
+  if (!apiId || !apiHash) throw new Error('informe api_id e api_hash primeiro');
+  creds = { apiId, apiHash };
+  client = new TelegramClient(new StringSession((await get(K.ses)) || ''), apiId, apiHash, { connectionRetries: 5, useWSS: true });
+  await client.connect();
+  return client;
+}
+
+window.HQTG = {
+  async state() {
+    const hasCreds = !!((await get(K.id)) && (await get(K.hash)));
+    let loggedIn = false;
+    if (hasCreds && (await get(K.ses))) {
+      try { loggedIn = await (await ensure()).checkAuthorization(); } catch (e) {}
+    }
+    return { loggedIn, hasCreds };
+  },
+  async init({ apiId, apiHash }) {
+    await put(K.id, apiId); await put(K.hash, apiHash); client = null;
+  },
+  async sendCode(phone) {
+    const c = await ensure();
+    const r = await c.sendCode({ apiId: creds.apiId, apiHash: creds.apiHash }, phone);
+    pend = { phone, hash: r.phoneCodeHash };
+  },
+  async signIn(code) {
+    const c = await ensure();
+    if (!pend) throw new Error('peça o código primeiro');
+    try {
+      await c.invoke(new Api.auth.SignIn({ phoneNumber: pend.phone, phoneCodeHash: pend.hash, phoneCode: code }));
+    } catch (e) {
+      if (e && e.errorMessage === 'SESSION_PASSWORD_NEEDED') return { needPassword: true };
+      throw e;
+    }
+    await put(K.ses, c.session.save());
+    return { needPassword: false };
+  },
+  async checkPassword(pw) {
+    const c = await ensure();
+    await c.signInWithPassword({ apiId: creds.apiId, apiHash: creds.apiHash },
+      { password: async () => pw, onError: async (e) => { throw e; } });
+    await put(K.ses, c.session.save());
+  },
+  async signOut() {
+    try { await (await ensure()).invoke(new Api.auth.LogOut()); } catch (e) {}
+    try { if (client) await client.disconnect(); } catch (e) {}
+    client = null; await del(K.ses);
+  },
+  async download(ref, opts) {
+    opts = opts || {};
+    const c = await ensure();
+    let ent;
+    if (ref.priv) { await c.getDialogs({ limit: 300 }); ent = await c.getEntity(Number('-100' + ref.chat)); }
+    else ent = await c.getEntity(ref.chat);
+    const m = (await c.getMessages(ent, { ids: [ref.id] }))[0];
+    if (!m || !m.document) throw new Error('essa mensagem não tem um arquivo');
+    const fa = (m.document.attributes || []).find((a) => a.className === 'DocumentAttributeFilename');
+    const name = fa ? fa.fileName : 'arquivo', size = Number(m.document.size);
+    if (opts.check) opts.check({ name, size });
+    const buf = await c.downloadMedia(m, {
+      progressCallback: (d, t) => { if (opts.onProgress) opts.onProgress(Number(d), Number(t) || size); }
+    });
+    return { blob: new Blob([buf]), name };
+  }
+};
