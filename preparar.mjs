@@ -13,7 +13,7 @@ try {
   }
 } catch (e) { console.log('chave fixa não instalada:', e.message); }
 
-// 2) empacota o cliente do Telegram (se der erro, mostra no log do GitHub)
+// 2) empacota o cliente do Telegram
 await build({
   entryPoints: ['hqtg-src.js'],
   bundle: true,
@@ -31,7 +31,10 @@ await build({
     events: 'events',
     buffer: 'buffer'
   },
-  external: ['fs', 'net', 'tls', 'os', 'path', 'crypto', 'child_process', 'readline', 'stream', 'zlib',
-    'util', 'http', 'https', 'url', 'dns', 'worker_threads']
+  external: [
+    'fs', 'net', 'tls', 'os', 'path', 'crypto', 'child_process', 'readline',
+    'stream', 'zlib', 'util', 'http', 'https', 'url', 'dns', 'worker_threads',
+    'assert', 'constants', 'timers', 'tty', 'vm', 'querystring', 'string_decoder'
+  ]
 });
 console.log('cliente do Telegram empacotado com sucesso!');
