@@ -35,7 +35,18 @@ const mods = {
     basename: (p) => p.split('/').pop() || '',
     extname: (p) => { const m = p.match(/\.[^./]+$/); return m ? m[0] : ''; }
   },
-  os: { platform: () => 'browser', homedir: () => '/', tmpdir: () => '/tmp', EOL: '\n' },
+  os: {
+    type: () => 'Android',
+    release: () => '14',
+    arch: () => 'arm64',
+    platform: () => 'android',
+    hostname: () => 'localhost',
+    homedir: () => '/',
+    tmpdir: () => '/tmp',
+    cpus: () => [],
+    endianness: () => 'LE',
+    EOL: '\n'
+  },
   constants: {},
   fs: { existsSync: () => false, readFileSync: () => '', promises: {} },
   crypto: globalThis.crypto || {}
