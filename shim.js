@@ -10,6 +10,8 @@ globalThis.process = globalThis.process || {
   nextTick: (fn, ...args) => Promise.resolve().then(() => fn(...args))
 };
 
+const webCrypto = globalThis.crypto;
+
 const mods = {
   buffer: { Buffer },
   events: Object.assign(EventEmitter, { EventEmitter }),
@@ -49,7 +51,15 @@ const mods = {
   },
   constants: {},
   fs: { existsSync: () => false, readFileSync: () => '', promises: {} },
-  crypto: globalThis.crypto || {}
+  crypto: {
+    getRandomValues: (arr) => webCrypto.getRandomValues(arr),
+    subtle: webCrypto && webCrypto.subtle,
+    randomBytes: (size) => {
+      const buf = Buffer.alloc(size);
+      webCrypto.getRandomValues(buf);
+      return buf;
+    }
+  }
 };
 
 globalThis.require = function (name) {
