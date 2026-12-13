@@ -61,6 +61,7 @@ jobs:
       - name: Plugin de download em segundo plano
         run: |
           cp bg/BgDlPlugin.java android/app/src/main/java/com/minhashqs/app/
+          cp bg/FgService.java android/app/src/main/java/com/minhashqs/app/
           python3 - <<'PY'
           import pathlib
           p = pathlib.Path('android/app/src/main/java/com/minhashqs/app/MainActivity.java')
@@ -73,6 +74,15 @@ jobs:
                       'public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(BgDlPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n', 1)
               p.write_text(s)
           print(p.read_text())
+          m = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          t = m.read_text()
+          for perm in ('android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_DATA_SYNC', 'android.permission.POST_NOTIFICATIONS'):
+              if perm + '"' not in t:
+                  t = t.replace('<application', '<uses-permission android:name="' + perm + '"/>\n    <application', 1)
+          if '.FgService' not in t:
+              t = t.replace('</application>', '    <service android:name=".FgService" android:foregroundServiceType="dataSync" android:exported="false"/>\n    </application>', 1)
+          m.write_text(t)
+          print(m.read_text())
           PY
       - name: Compilar o APK
         run: |
