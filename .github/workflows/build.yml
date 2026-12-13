@@ -33,7 +33,7 @@ jobs:
           openssl enc -d -aes-256-cbc -pbkdf2 -in debug.keystore.enc -out debug.keystore -pass "pass:$KEYSTORE_PASS"
           ls -l debug.keystore
       - name: Instalar dependências
-        run: npm install
+        run: npm ci
       - name: Empacotar o cliente do Telegram
         run: node preparar.mjs
       - name: Montar a pasta www
@@ -43,7 +43,9 @@ jobs:
           cp node_modules/jszip/dist/jszip.min.js www/
           cp node_modules/unrarit/dist/unrarit.umd.js www/ || true
           cp node_modules/@fontsource/bangers/files/bangers-latin-400-normal.woff2 www/bangers.woff2 || true
-          sed -i "s/__VERSAO__/${VERSAO:-teste}/g" www/index.html
+          npx terser app.src.js --compress passes=3 --mangle -o www/app.js
+          node --check www/app.js
+          sed -i "s/__VERSAO__/${VERSAO:-teste}/g" www/index.html www/app.js
           grep -o "Minhas HQs versão [^<]*" www/index.html | head -1
       - name: Criar o projeto Android
         run: |
