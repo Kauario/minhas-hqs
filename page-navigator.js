@@ -43,17 +43,21 @@ export function createPageNavigator({
   }
 
   function render() {
-    const { currentIndex, totalPages } = getState();
+    const state = getState();
+    const { currentIndex, totalPages } = state;
     const hasPages = totalPages > 0;
 
-    if (prevBtn) prevBtn.disabled = !hasPages || currentIndex <= 0;
-    if (nextBtn) nextBtn.disabled = !hasPages || currentIndex >= totalPages - 1;
+    // O estado pode informar canPrev/canNext/counterText (ex.: modo de
+    // página dupla, em que a última dupla não tem próxima página e o
+    // contador mostra um intervalo). Sem isso, vale a regra simples.
+    if (prevBtn) prevBtn.disabled = !hasPages || !(state.canPrev ?? currentIndex > 0);
+    if (nextBtn) nextBtn.disabled = !hasPages || !(state.canNext ?? currentIndex < totalPages - 1);
     if (counterEl) {
-      counterEl.textContent = formatCounter
+      counterEl.textContent = state.counterText ?? (formatCounter
         ? formatCounter(currentIndex, totalPages)
         : hasPages
           ? `Página ${currentIndex + 1}/${totalPages}`
-          : "Página 0/0";
+          : "Página 0/0");
     }
   }
 
