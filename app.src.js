@@ -526,11 +526,46 @@ async function impFiles(fs,st){var ok=0,bad=[],dup=0;
 for(var i=0;i<fs.length;i++){st.textContent='Importando '+(i+1)+' de '+fs.length+'…';
 try{var r=await impOne(fs[i]);if(r<0)dup++;else ok+=r}catch(err){bad.push(fs[i].name)}}
 st.textContent=ok+' importados.'+(dup?' '+dup+' já estavam na biblioteca.':'')+(bad.length?' Falharam: '+bad.join(', ')+'.':'');if(ok)toast('Importação concluída')}
-$('lnkGo').onclick=async function(){var us=$('lnk').value.split(/\s+/).filter(Boolean),st=$('lnkSt'),fs=[],tf=[],bad=[];if(!us.length)return;
-for(var i=0;i<us.length;i++){try{var gf=await getLink(us[i],st,'Baixando '+(i+1)+' de '+us.length+'… ');if(tgParse(us[i]))tf.push(gf);else fs.push(gf)}catch(err){bad.push(us[i]+' ('+((err&&err.message)||'erro')+')')}}
-if(fs.length){await impFiles(fs,st);$('lnk').value=''}
-if(tf.length){tf.forEach(cadAdd);$('lnk').value='';st.textContent=tf.length+' arquivo(s) do Telegram enviado(s) ao Adicionar.';show('cad')}
-if(bad.length)st.textContent+=' Não baixei: '+bad.join('; ')+'. Se for bloqueio do navegador (CORS), no APK ative o HTTP nativo do Capacitor.'};
+var lnkQueue=[],lnkBusy=false,lnkCancel=false;
+function lnkRender(){var box=$('lnkQ');if(!box)return;box.textContent='';
+lnkQueue.forEach(function(it,i){var row=el('div','trow');
+var m=el('div','tm');m.appendChild(el('b',null,it.name||it.url));
+m.appendChild(el('span',null,it.state));row.appendChild(m);
+if(it.status==='erro'){var rb=el('button',null,'Tentar de novo');
+rb.onclick=function(){it.status='espera';it.state='Na fila';lnkRender();lnkRun()};row.appendChild(rb)}
+box.appendChild(row)});
+var st=$('lnkSt'),done=lnkQueue.filter(function(x){return x.status==='ok'}).length,
+err=lnkQueue.filter(function(x){return x.status==='erro'}).length;
+if(lnkQueue.length)st.textContent=done+' de '+lnkQueue.length+' concluído(s)'+(err?' · '+err+' com erro':'')+(lnkBusy?' · processando…':'')}
+async function lnkRun(){if(lnkBusy)return;lnkBusy=true;lnkCancel=false;
+var cb=$('lnkCancel');if(cb)cb.style.display='inline-block';
+for(var i=0;i<lnkQueue.length;i++){var it=lnkQueue[i];
+if(it.status!=='espera')continue;
+if(lnkCancel){it.state='Cancelado';it.status='erro';continue}
+it.status='baixando';it.state='Baixando…';lnkRender();
+try{var fakeSt={};Object.defineProperty(fakeSt,'textContent',{set:function(v){it.state=v;lnkRender()}});
+var gf=await getLink(it.url,fakeSt,'Baixando… ');
+it.name=gf.name;
+if(tgParse(it.url)){cadAdd(gf);it.status='ok';it.state='Enviado ao Adicionar ✓'}
+else{it.state='Importando…';lnkRender();
+var r=await impOne(gf);
+it.status='ok';it.state=r<0?'Já estava na biblioteca':(r>1?r+' quadrinhos importados ✓':'Importado ✓')}}
+catch(err){it.status='erro';
+it.state='Erro: '+((err&&err.message)||err)+(/fetch|network|CORS/i.test(String(err&&err.message))?' (pode ser bloqueio do site/CORS)':'')}
+lnkRender()}
+lnkBusy=false;if(cb)cb.style.display='none';
+var left=lnkQueue.filter(function(x){return x.status==='erro'});
+$('lnk').value=left.map(function(x){return x.url}).join('\n');
+if(lnkQueue.some(function(x){return x.status==='ok'}))toast('Fila de links concluída');
+lnkRender()}
+$('lnkGo').onclick=function(){var us=$('lnk').value.split(/\s+/).filter(Boolean);
+var seen={};us=us.filter(function(u){if(seen[u])return false;seen[u]=1;return true});
+if(!us.length){toast('Cole ao menos um link');return}
+us.forEach(function(u){if(!lnkQueue.some(function(x){return x.url===u&&x.status!=='erro'}))
+lnkQueue.push({url:u,name:'',status:'espera',state:'Na fila'})});
+lnkQueue=lnkQueue.filter(function(x){return x.status!=='erro'||us.indexOf(x.url)>=0});
+lnkRender();lnkRun()};
+var _lc=$('lnkCancel');if(_lc)_lc.onclick=function(){lnkCancel=true;toast('Cancelando após o item atual')};
 window.hqImportFiles=function(fs){show('drv');return impFiles(Array.prototype.slice.call(fs),$('drvSt'))};
 var TG=function(){return window.HQTG};
 function tgParse(u){u=(u||'').trim();
