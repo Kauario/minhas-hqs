@@ -74,10 +74,11 @@ input[type=range]{height:36px;cursor:pointer}
 #zh.f i{opacity:.3}#zh.f i.c{opacity:1}
 #pic,#pic2,#zpic{filter:brightness(var(--br,1))}
 #spread{display:flex;justify-content:center;align-items:flex-start}
+#spread img{min-width:0;width:100%}
 #spread.rtl{flex-direction:row-reverse}
-#spread.duo img{max-width:50%;max-height:calc(100vh - 150px);width:auto}
+#spread.duo img{width:50%;max-width:50%;max-height:calc(100vh - 150px);object-fit:contain}
 #lens{display:none;position:fixed;z-index:60;width:160px;height:160px;border-radius:50%;border:3px solid var(--acc);box-shadow:0 4px 18px rgba(0,0,0,.45);background-color:#fff;background-repeat:no-repeat;pointer-events:none}
-#zb{position:absolute;inset:0;display:none;pointer-events:none;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);background:rgba(0,0,0,.25);transition:opacity .15s}
+#zb{position:absolute;inset:0;display:none;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:rgba(0,0,0,.25);transition:opacity .15s}
 
 /* ===== banca de jornal, refinado ===== */
 @font-face{font-family:"Bangers";src:local("Bangers"),url("bangers.woff2")}
@@ -578,15 +579,15 @@ var rd=$('rd'),zv=$('zv'),zp=$('zpic'),zh=$('zh'),lens=$('lens');
 var Z={on:false,s:1,x:0,y:0,bw:0,bh:0,vl:0,vt:0,vw:0,vh:0},G=null,lastTap=null,lensOn=false,lensT=0;
 function box(){var h=$('rdh').getBoundingClientRect(),f=$('rdf').getBoundingClientRect();zv.style.top=h.bottom+'px';zv.style.bottom=Math.max(0,innerHeight-f.top)+'px';var r=zv.getBoundingClientRect();Z.vl=r.left;Z.vt=r.top;Z.vw=r.width;Z.vh=r.height}
 function mid(t){var a=t[0],b=t[1];return b?{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}:{x:a.clientX,y:a.clientY,d:0}}
-function syncGeom(){var r=$('pic').getBoundingClientRect();if(r.width>0&&r.height>0){Z.bw=r.width;Z.bh=r.height;zp.style.width=r.width+'px';zp.style.height=r.height+'px'}box()}
+function syncGeom(){box();var pic=$('pic');
+  if(pic.naturalWidth>0&&Z.vw>0){Z.bw=Z.vw;Z.bh=Z.vw*pic.naturalHeight/pic.naturalWidth;zp.style.width=Z.bw+'px';zp.style.height=Z.bh+'px'}}
 function draw(a){if(!a)$('zb').style.display='none';zp.classList.toggle('a',!!a);var tr='translate('+Z.x+'px,'+Z.y+'px) scale('+Z.s+')';zp.style.transform=tr;zh.classList.toggle('a',!!a);zh.style.width=Z.bw+'px';zh.style.height=Z.bh+'px';zh.style.transform=tr;zh.style.setProperty('--s',Z.s);$('zbtn').textContent=Z.on?'🔍 '+(Math.round(Z.s*10)/10)+'×':'🔍'}
 function clampZ(){var cw=Z.bw*Z.s,ch=Z.bh*Z.s;Z.x=cw<=Z.vw?(Z.vw-cw)/2:Math.min(0,Math.max(Z.vw-cw,Z.x));Z.y=ch<=Z.vh?(Z.vh-ch)/2:Math.min(0,Math.max(Z.vh-ch,Z.y))}
 function zoomAt(ns,fx,fy){var px=fx-Z.vl,py=fy-Z.vt,k=ns/Z.s;Z.x=px-(px-Z.x)*k;Z.y=py-(py-Z.y)*k;Z.s=ns}
 function enterZoom(s,fx,fy){
   var pic=$('pic');if(Z.on||pic.hidden||!pages.length)return;
-  var r=pic.getBoundingClientRect();zv.classList.add('on');box();rd.style.overflow='hidden';
-  zp.src=pic.src;zp.style.width=r.width+'px';zp.style.height=r.height+'px';
-  Z.on=true;Z.bw=r.width;Z.bh=r.height;Z.s=1;Z.x=r.left-Z.vl;Z.y=r.top-Z.vt;draw(false);
+  var r=pic.getBoundingClientRect();zv.classList.add('on');rd.style.overflow='hidden';
+  zp.src=pic.src;Z.on=true;syncGeom();Z.s=1;Z.x=0;Z.y=r.top-Z.vt;clampZ();draw(false);
   if(s>1){zp.offsetWidth;zoomAt(s,fx,fy);clampZ();draw(true)}}
 function exitZoom(){
   if(!Z.on)return;
@@ -595,7 +596,7 @@ function exitZoom(){
   var r=$('pic').getBoundingClientRect();rd.scrollTop+=r.top+v*r.height-(Z.vt+Z.vh/2)}
 function dropZoom(){Z.on=false;Z.s=1;zv.classList.remove('on');rd.style.overflow='';draw(false)}
 function resetZoom(){gm=0;FL=[];fi=-1;AN={};glabel();zh.textContent='';Z.on=false;Z.s=1;zv.classList.remove('on');rd.style.overflow='';endLens();G=null;clearTimeout(lensT);clearTimeout(zoneT);$('zbtn').textContent='🔍'}
-function rebase(d){var r=$('pic').getBoundingClientRect();box();zp.src=d;Z.bw=r.width;Z.bh=r.height;zp.style.width=r.width+'px';zp.style.height=r.height+'px';Z.s=1;Z.x=0;Z.y=0;clampZ();draw(false)}
+function rebase(d){zp.src=d;syncGeom();Z.s=1;Z.x=0;Z.y=0;clampZ();draw(false)}
 function toggleZoom(x,y){if(Z.on&&Z.s>1.3)exitZoom();else if(Z.on){zoomAt(2.5,x,y);clampZ();draw(true)}else enterZoom(2.5,x,y)}
 function ctr(){var h=$('rdh').getBoundingClientRect(),f=$('rdf').getBoundingClientRect();return{x:innerWidth/2,y:(h.bottom+f.top)/2}}
 $('zbtn').onclick=function(){var c=ctr();
@@ -818,7 +819,9 @@ $('gbtn').onclick=function(){
 /* ---------- extras ---------- */
 var wl=null;
 function wake(on){try{if(on){if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}else if(wl){wl.release();wl=null}}catch(e){}}
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&rd.classList.contains('on'))wake(true)});
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'){if(rd.classList.contains('on')){wake(true);bl()}}
+  else{clearTimeout(preT);var o=$('zb');clearTimeout(bl.t);o.style.display='none';o.style.opacity=0}});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 /* ---------- backup ---------- */
 var BK='MinhasHQs',bkBusy=false,bkT=0;
