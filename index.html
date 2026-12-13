@@ -65,6 +65,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
 #zpic{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;will-change:transform}
 #zpic.a{transition:transform .2s ease}
 #cnt{font-size:12px;white-space:nowrap}
+#prev,#next{flex:none;width:56px;height:48px;min-height:48px;padding:0;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}
 #zh{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;--s:1}
 #zh.a{transition:transform .2s ease}
 #zh i{position:absolute;box-sizing:border-box;border:calc(2.5px / var(--s)) solid var(--acc);border-radius:calc(8px / var(--s));background:rgba(59,76,202,.14);background:color-mix(in srgb,var(--acc) 14%,transparent)}
@@ -220,7 +221,7 @@ label.f{font:800 11px/1 system-ui,sans-serif;letter-spacing:.09em;text-transform
   <div id="zv"><img id="zpic" alt="" draggable="false"><div id="zh"></div><div id="zb"></div></div>
   <main id="stage"><div id="msg" class="sub" style="padding:40px 20px"></div><img id="pic" alt="" hidden></main>
   <button class="zone" id="zl" aria-label="Página anterior"></button><button class="zone" id="zr" aria-label="Próxima página"></button>
-  <div id="rdf"><button id="prev">←</button><input type="range" id="sl" min="1" value="1" aria-label="Página"><span class="sub" style="margin:0;min-width:58px;text-align:center" id="cnt"></span><button id="next" class="p">→</button></div>
+  <div id="rdf"><button id="prev" aria-label="Página anterior">←</button><input type="range" id="sl" min="1" value="1" aria-label="Página"><span class="sub" style="margin:0;min-width:58px;text-align:center" id="cnt"></span><button id="next" aria-label="Próxima página">→</button></div>
 </div>
 
 <script src="jszip.min.js"></script>
