@@ -194,11 +194,36 @@ label.f{font:800 12px/1 system-ui,sans-serif;letter-spacing:.09em;text-transform
 .newTrail i{font:400 44px/1 var(--fd);font-style:normal;color:var(--acc)}
 .gapCard{margin-bottom:14px}
 .gapCard .badge{margin:0 6px 6px 0}
+/* ===== reorganização do layout ===== */
+#awn{position:relative}
+#awn .hbtn{position:absolute;top:12px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:19px;box-shadow:2px 2px 0 var(--sh)}
+#helpBtn{left:12px}#setBtn{right:12px}
+h1{font-size:25px}
+.secT{font-size:21px}
+#tabs button{font-size:12px}
+.hint{display:block;font-size:12.5px;color:var(--mute);margin:-4px 0 8px;line-height:1.4}
+#menu,#help{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+#menu.on,#help.on{display:flex}
+.sheet{background:var(--card);border-top:3px solid var(--bd);border-radius:16px 16px 0 0;width:100%;max-width:560px;max-height:82vh;overflow:auto;padding:16px}
+.sheet h2{font:400 23px/1 var(--fd);letter-spacing:.05em;text-transform:uppercase;color:var(--acc);margin:0 0 6px}
+.sheet .mi{display:block;width:100%;text-align:left;margin-top:8px;box-shadow:none}
+.sheet .mi small{display:block;font:600 12px/1.35 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mute);margin-top:2px}
+.sheet .mi.danger{color:#c0392b}
+.sheet p{line-height:1.5;margin:8px 0}
+.sheet p b{color:var(--acc)}
+.item{cursor:pointer}
+.item .dots{flex:none;width:44px;height:44px;min-height:44px;padding:0;font-size:20px;box-shadow:none}
+.trow.tap{cursor:pointer}
+.libSearch{display:flex;gap:8px;margin-bottom:12px}
+.libSearch input{flex:1;min-width:0}
+.libSearch button{flex:none;width:48px;padding:0;font-size:20px}
+#libFlt{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+#libFlt button{flex:none}
 </style>
 </head>
 <body>
 <script>window.addEventListener('error',function(e){try{var d=document.getElementById('errb');if(!d){d=document.createElement('div');d.id='errb';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;background:#b3261e;color:#fff;font:12px/1.35 system-ui,sans-serif;padding:6px 10px;white-space:pre-wrap';d.onclick=function(){d.remove()};document.body.appendChild(d)}d.textContent='Erro: '+(e.message||e.error)+' (linha '+(e.lineno||'?')+'). Toque para fechar.'}catch(x){}});</script>
-<header id="awn"><b>Minhas HQs</b><small>Banca de quadrinhos · coleção pessoal</small></header>
+<header id="awn"><button class="hbtn" id="helpBtn" aria-label="Ajuda: o que cada coisa significa">?</button><b>Minhas HQs</b><small>Banca de quadrinhos · coleção pessoal</small><button class="hbtn" id="setBtn" aria-label="Configurações">⚙</button></header>
 
 <section class="pane on" id="p-home">
   <h1>Início</h1>
@@ -206,9 +231,11 @@ label.f{font:800 12px/1 system-ui,sans-serif;letter-spacing:.09em;text-transform
   <div id="homeBody"></div>
 </section>
 
-<section class="pane" id="p-cad">
-  <h1>Cadastro</h1>
-  <p class="sub">Escolha um arquivo CBR, CBZ ou ZIP com quadrinhos dentro, confira os dados e salve. O arquivo fica guardado neste aparelho, dentro do aplicativo.</p>
+<section class="pane" id="p-add">
+  <h1>Adicionar</h1>
+  <p class="sub">Tudo que entra fica guardado neste aparelho, dentro do aplicativo. Escolha o caminho:</p>
+  <h2 class="secT">Um arquivo</h2>
+  <p class="secS">Você confere título, volume, capítulo e capa antes de salvar. Aceita CBR, CBZ ou ZIP com quadrinhos dentro.</p>
   <div class="drop"><span class="btn p" style="position:relative;overflow:hidden">Escolher arquivo<input type="file" id="fileCad" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer"></span><p class="sub" style="margin:12px 0 0" id="cadSt">Nenhum arquivo escolhido.</p></div>
   <div class="card" id="cadForm" style="display:none;margin-top:14px">
     <div class="row"><img id="cadCover" alt="" style="width:64px;height:92px;object-fit:cover;border-radius:8px"><div class="sub" style="margin:0" id="cadInfo"></div></div>
@@ -217,43 +244,10 @@ label.f{font:800 12px/1 system-ui,sans-serif;letter-spacing:.09em;text-transform
     <label class="f" for="fA">Autor ou editora</label><input type="text" id="fA">
     <div class="row" style="margin-top:16px"><button class="p" id="cadSave">Salvar na biblioteca</button><button id="cadCancel">Cancelar</button></div>
   </div>
-</section>
-
-<section class="pane" id="p-lib">
-  <h1>Biblioteca</h1>
-  <p class="sub" id="libSub">Suas HQs, agrupadas por pasta.</p>
-  <div class="row" style="margin-bottom:10px" id="libTop"><button id="gT" aria-pressed="true">Por título</button><button id="gA" aria-pressed="false">Por autor</button></div>
-  <div class="row" style="margin-bottom:14px" id="libFlt" role="group" aria-label="Filtrar por status de leitura"><button data-f="todos" aria-pressed="true">Todos</button><button data-f="lendo" aria-pressed="false">Lendo</button><button data-f="lido" aria-pressed="false">Lidos</button><button data-f="pausado" aria-pressed="false">Pausados</button><button data-f="desistido" aria-pressed="false">Desistidos</button></div>
-  <div id="libBody"></div>
-</section>
-
-<section class="pane" id="p-set">
-  <h1>Configurações</h1>
-  <div class="grp"><h2>Aparência</h2>
-    <div class="st"><span>Tema</span><div class="row" id="sTheme"></div></div>
-    <div class="st"><span>Barra de abas</span><div class="row" id="sNav"></div></div>
-    <div class="st"><span>Cor de destaque</span><div class="row" id="sAcc"></div></div>
-    <div class="st"><span>Brilho da página</span><div class="row" id="sBr"></div></div></div>
-  <div class="grp"><h2>Leitura</h2>
-    <div class="st"><span>Ajuste da página</span><div class="row" id="sFit"></div></div>
-    <div class="st"><span>Direção de leitura</span><div class="row" id="sRtl"></div></div>
-    <div class="st"><span>Passar página arrastando</span><div class="row" id="sSw"></div></div>
-    <div class="st"><span>Efeito de virar página</span><div class="row" id="sCurl"></div></div></div>
-  <div class="grp"><h2>Quadros</h2>
-    <div class="st"><span>Sensibilidade</span><div class="row" id="sGs"></div></div>
-    <div class="st"><span>Borrar fora do foco</span><div class="row" id="sBl"></div></div></div>
-  <div class="grp"><h2>Backup</h2><p class="sub" id="bkInfo" style="margin:4px 0 10px"></p>
-    <div class="st"><span>Backup automático</span><div class="row" id="sAbk"></div></div>
-    <div class="row"><button class="p" id="bkGo">Salvar backup agora</button><span class="btn" style="position:relative;overflow:hidden">Restaurar<input type="file" id="fileRst" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer"></span></div>
-    <p class="sub" id="bkSt" style="margin:10px 0 0"></p></div>
-  <div class="grp"><h2>Armazenamento</h2><p class="sub" id="stInfo" style="margin:4px 0 10px"></p><button class="d" id="wipe">Apagar toda a biblioteca</button><button id="wipeNo" style="display:none;margin-left:8px">Desistir</button></div>
-</section>
-
-<section class="pane" id="p-drv">
-  <h1>Importar</h1>
-  <p class="sub">Esta página não consegue entrar na sua conta do Google. Mesmo assim, no celular o seletor de arquivos mostra o Drive: escolha vários quadrinhos de uma vez e eles entram na biblioteca com título, volume e capítulo reconhecidos pelo nome do arquivo.</p>
+  <h2 class="secT">Vários arquivos</h2>
+  <p class="secS">Entram direto na biblioteca, com título, volume e capítulo reconhecidos pelo nome do arquivo. No seletor do celular também aparece o seu Google Drive.</p>
   <div class="drop"><span class="btn p" style="position:relative;overflow:hidden">Importar do Drive ou do aparelho<input type="file" id="fileDrv" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer"></span><p class="sub" style="margin:12px 0 0" id="drvSt"></p></div>
-  <div class="card" style="margin-top:14px"><b>Importar por link</b><p class="sub" style="margin:6px 0 10px">Cole links diretos de arquivos CBZ, CBR ou ZIP com quadrinhos dentro, um por linha. Links do Google Drive e do Telegram (t.me) também funcionam.</p><textarea id="lnk" rows="3" placeholder="https://…/exemplo.cbz" style="font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)"></textarea><div class="row" style="margin-top:10px"><button class="p" id="lnkGo">Baixar e importar</button></div><p class="sub" style="margin:10px 0 0" id="lnkSt"></p></div>
+  <div class="card" style="margin-top:14px"><b>Por link</b><p class="sub" style="margin:6px 0 10px">Cole links diretos de arquivos CBZ, CBR ou ZIP com quadrinhos dentro, um por linha. Links do Google Drive e do Telegram (t.me) também funcionam.</p><textarea id="lnk" rows="3" placeholder="https://…/exemplo.cbz" style="font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)"></textarea><div class="row" style="margin-top:10px"><button class="p" id="lnkGo">Baixar e importar</button></div><p class="sub" style="margin:10px 0 0" id="lnkSt"></p></div>
   <div class="card" style="margin-top:14px"><b>Telegram</b><p class="sub" style="margin:6px 0 10px" id="tgSt"></p>
     <div id="tgC" style="display:none"><label class="f" for="tgId" style="margin-top:0">api_id</label><input type="text" id="tgId" inputmode="numeric" autocomplete="off"><label class="f" for="tgHash">api_hash</label><input type="text" id="tgHash" autocomplete="off"><p class="sub" style="margin:8px 0 0">Crie os dois em my.telegram.org, em “API development tools”.</p><div class="row" style="margin-top:10px"><button class="p" id="tgCs">Salvar</button></div></div>
     <div id="tgP" style="display:none"><label class="f" for="tgPh" style="margin-top:0">Telefone com código do país</label><input type="text" id="tgPh" inputmode="tel" placeholder="+55…" autocomplete="off"><div class="row" style="margin-top:10px"><button class="p" id="tgPs">Enviar código</button></div></div>
@@ -263,11 +257,36 @@ label.f{font:800 12px/1 system-ui,sans-serif;letter-spacing:.09em;text-transform
     <p class="sub" id="tgEr" style="color:#c0392b;margin:10px 0 0"></p></div>
 </section>
 
-<section class="pane" id="p-sea">
-  <h1>Pesquisa</h1>
-  <p class="sub">Procure por título, autor, volume ou capítulo.</p>
-  <input type="search" id="q" placeholder="Buscar na biblioteca" aria-label="Buscar">
-  <div id="res" style="margin-top:14px"></div>
+<section class="pane" id="p-lib">
+  <h1>Biblioteca</h1>
+  <p class="sub" id="libSub">Suas séries. Toque numa capa para ver as edições.</p>
+  <div class="libSearch"><input type="search" id="q" placeholder="Buscar título, autor, volume ou capítulo" aria-label="Buscar na biblioteca"><button id="libMenu" aria-label="Opções da biblioteca">⋯</button></div>
+  <div id="res" style="display:none;margin-bottom:14px"></div>
+  <div class="row" style="margin-bottom:14px" id="libFlt" role="group" aria-label="Filtrar por status de leitura"><button data-f="todos" aria-pressed="true">Todos</button><button data-f="lendo" aria-pressed="false">Lendo</button><button data-f="lido" aria-pressed="false">Lidos</button><button data-f="pausado" aria-pressed="false">Pausados</button><button data-f="desistido" aria-pressed="false">Desistidos</button></div>
+  <div id="libBody"></div>
+</section>
+
+<section class="pane" id="p-set">
+  <h1>Configurações</h1>
+  <p class="sub">Ajustes do aplicativo. Nada aqui apaga suas HQs, exceto o botão no fim da tela.</p>
+  <div class="grp"><h2>Aparência</h2>
+    <div class="st"><span>Tema</span><small class="hint">Claro, escuro ou seguindo o aparelho.</small><div class="row" id="sTheme"></div></div>
+    <div class="st"><span>Barra de abas</span><small class="hint">Onde ficam Início, Biblioteca e Adicionar: embaixo ou em cima.</small><div class="row" id="sNav"></div></div>
+    <div class="st"><span>Cor de destaque</span><small class="hint">A cor dos botões principais e dos títulos.</small><div class="row" id="sAcc"></div></div>
+    <div class="st"><span>Brilho da página</span><small class="hint">Escurece só a página da HQ, sem mexer no brilho do celular.</small><div class="row" id="sBr"></div></div></div>
+  <div class="grp"><h2>Leitura</h2>
+    <div class="st"><span>Ajuste da página</span><small class="hint">Largura: a página ocupa a largura da tela e você rola. Página inteira: a página toda cabe na tela, menor.</small><div class="row" id="sFit"></div></div>
+    <div class="st"><span>Direção de leitura</span><small class="hint">Ocidental lê da esquerda para a direita; Mangá inverte toques, setas e página dupla.</small><div class="row" id="sRtl"></div></div>
+    <div class="st"><span>Passar página arrastando</span><small class="hint">Arrastar o dedo na tela vira a página, na horizontal ou na vertical.</small><div class="row" id="sSw"></div></div>
+    <div class="st"><span>Efeito de virar página</span><small class="hint">Animação de folha virando ao trocar de página.</small><div class="row" id="sCurl"></div></div></div>
+  <div class="grp"><h2>Quadros</h2>
+    <div class="st"><span>Sensibilidade</span><small class="hint">Quantos quadros a leitura guiada tenta reconhecer em cada página.</small><div class="row" id="sGs"></div></div>
+    <div class="st"><span>Borrar fora do foco</span><small class="hint">Na leitura guiada, desfoca o resto da página ao redor do quadro atual.</small><div class="row" id="sBl"></div></div></div>
+  <div class="grp"><h2>Backup</h2><p class="sub" id="bkInfo" style="margin:4px 0 10px"></p>
+    <div class="st"><span>Backup automático</span><small class="hint">Copia biblioteca e progresso para a pasta Documentos/MinhasHQs sempre que algo muda.</small><div class="row" id="sAbk"></div></div>
+    <div class="row"><button class="p" id="bkGo">Salvar backup agora</button><span class="btn" style="position:relative;overflow:hidden">Restaurar<input type="file" id="fileRst" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer"></span></div>
+    <p class="sub" id="bkSt" style="margin:10px 0 0"></p></div>
+  <div class="grp"><h2>Armazenamento</h2><p class="sub" id="stInfo" style="margin:4px 0 10px"></p><button class="d" id="wipe">Apagar toda a biblioteca</button><button id="wipeNo" style="display:none;margin-left:8px">Cancelar</button></div>
 </section>
 
 <nav id="tabs" role="tablist"></nav>
@@ -276,11 +295,26 @@ label.f{font:800 12px/1 system-ui,sans-serif;letter-spacing:.09em;text-transform
 <div class="g2" id="eVC"><div><label class="f" for="eV">Volume</label><input type="number" id="eV" min="0"></div><div><label class="f" for="eC">Capítulo</label><input type="text" id="eC" inputmode="decimal"></div></div>
 <label class="f" for="eA">Autor ou editora</label><input type="text" id="eA">
 <div class="row" style="margin-top:16px"><button class="p" id="eSave">Salvar alterações</button><button id="eCancel">Cancelar</button></div></div></div>
+<div id="menu" role="dialog" aria-modal="true"><div class="sheet"><h2 id="menuT"></h2><div id="menuB"></div><button class="mi" id="menuX" style="width:100%;text-align:left;margin-top:14px">Fechar</button></div></div>
+<div id="help" role="dialog" aria-modal="true" aria-label="Ajuda"><div class="sheet">
+<h2>O que cada coisa significa</h2>
+<p><b>Início</b> — continue de onde parou e veja suas trilhas.</p>
+<p><b>Biblioteca</b> — todas as suas séries. A busca fica no topo dela; os filtros mostram só quem está lendo, lido, pausado ou desistido.</p>
+<p><b>Adicionar</b> — colocar HQs novas: um arquivo conferindo os dados, vários de uma vez, ou por link/Telegram.</p>
+<p><b>Trilha</b> — uma ordem de leitura que você monta, misturando séries. Ao terminar uma edição, a próxima é a seguinte da trilha.</p>
+<p><b>Essencial × Complementar</b> — numa trilha, essencial é o que a história exige; complementar é tie-in opcional. Com “Só essenciais” ligado, o avanço pula os complementares.</p>
+<p><b>Lacuna</b> — edição que falta entre as que você tem, ex.: tem o Cap. 149 e o 151, falta o 150.</p>
+<p><b>Status</b> — lendo, lido, pausado ou desistido. Abrir uma HQ marca “lendo”; chegar na última página marca “lido”.</p>
+<p><b>Quadros (leitura guiada)</b> — o app reconhece os quadros da página e amplia um de cada vez. O botão ↻ tenta reconhecer de novo, com outra sensibilidade.</p>
+<p><b>Página dupla</b> — com o celular deitado, duas páginas lado a lado, como uma revista aberta. A capa fica sozinha.</p>
+<p><b>Backup</b> — cópia das HQs, do progresso, dos status e das trilhas na pasta Documentos/MinhasHQs, que sobrevive se o app for desinstalado.</p>
+<button class="p" id="helpX" style="width:100%;margin-top:10px">Entendi</button>
+</div></div>
 <div id="toast" role="status"></div>
 <div id="lens"></div>
 
 <div id="rd">
-  <div id="rdh"><button id="rdx">Fechar</button><div class="t" id="rdt"></div><button class="zb" id="zbtn" aria-label="Zoom">🔍</button><button class="zb" id="gbtn" aria-label="Leitura guiada">🎯</button><button class="zb" id="gRe" aria-label="Reanalisar quadros com outra sensibilidade" title="Reanalisar quadros" style="display:none">↻</button></div>
+  <div id="rdh"><button id="rdx">Fechar</button><div class="t" id="rdt"></div><button class="zb" id="zbtn" aria-label="Zoom">🔍 Zoom</button><button class="zb" id="gbtn" aria-label="Leitura guiada por quadros">🎯 Quadros</button><button class="zb" id="gRe" aria-label="Reanalisar quadros com outra sensibilidade" title="Reanalisar quadros" style="display:none">↻</button></div>
   <div id="zv"><img id="zpic" alt="" draggable="false"><div id="zh"></div><div id="zb"></div></div>
   <main id="stage"><div id="msg" class="sub" style="padding:40px 20px"></div><div id="spread"><img id="pic" alt="" hidden><img id="pic2" alt="" hidden></div></main>
   <button class="zone" id="zl" aria-label="Página anterior"></button><button class="zone" id="zr" aria-label="Próxima página"></button>
@@ -294,11 +328,26 @@ label.f{font:800 12px/1 system-ui,sans-serif;letter-spacing:.09em;text-transform
 var $=function(i){return document.getElementById(i)};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 /* ---------- abas ---------- */
-var TABS=[['home','⌂','Início'],['lib','▤','Biblioteca'],['sea','⌕','Pesquisa'],['drv','☁','Importar'],['cad','+','Cadastro'],['set','⚙','Config.']];
+var TABS=[['home','⌂','Início'],['lib','▤','Biblioteca'],['add','+','Adicionar']];
 var curTab='home';var nav=$('tabs');
 TABS.forEach(function(t){var b=el('button');b.setAttribute('role','tab');b.id='t-'+t[0];var i=el('i',null,t[1]);b.appendChild(i);b.appendChild(el('span',null,t[2]));b.onclick=function(){show(t[0])};nav.appendChild(b)});
-function show(id,keep){curTab=id;TABS.forEach(function(t){$('p-'+t[0]).classList.toggle('on',t[0]===id);$('t-'+t[0]).setAttribute('aria-selected',t[0]===id)});window.scrollTo(0,0);
-  if(id==='home'){homeView=null;renderHome()}if(id==='lib'){if(!keep)folder=null;renderLib()}if(id==='set')storInfo();if(id==='sea')renderSea();if(id==='drv')tgRender()}
+function show(id,keep){if(id==='cad'||id==='drv')id='add';if(id==='sea')id='lib';curTab=id;
+  TABS.forEach(function(t){$('p-'+t[0]).classList.toggle('on',t[0]===id);$('t-'+t[0]).setAttribute('aria-selected',t[0]===id)});
+  $('p-set').classList.toggle('on',id==='set');window.scrollTo(0,0);
+  if(id==='home'){homeView=null;renderHome()}if(id==='lib'){if(!keep)folder=null;renderLib()}
+  if(id==='set')storInfo();if(id==='add')tgRender()}
+function openMenu(title,items){$('menuT').textContent=title;var b=$('menuB');b.textContent='';
+  items.forEach(function(it){var x=el('button','mi'+(it.danger?' danger':''));x.appendChild(el('span',null,it.label));
+    if(it.sub)x.appendChild(el('small',null,it.sub));
+    x.onclick=function(){closeMenu();if(it.fn)it.fn()};b.appendChild(x)});
+  $('menu').classList.add('on')}
+function closeMenu(){$('menu').classList.remove('on')}
+$('menuX').onclick=closeMenu;
+$('menu').addEventListener('click',function(e){if(e.target===$('menu'))closeMenu()});
+$('setBtn').onclick=function(){show('set')};
+$('helpBtn').onclick=function(){$('help').classList.add('on')};
+$('helpX').onclick=function(){$('help').classList.remove('on')};
+$('help').addEventListener('click',function(e){if(e.target===$('help'))$('help').classList.remove('on')});
 function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(function(){t.style.display='none'},2600)}
 
 /* ---------- configurações ---------- */
@@ -390,7 +439,7 @@ async function saveRec(file,m,info){var r={id:Date.now().toString(36)+Math.rando
 var pend=null;
 $('fileCad').onchange=function(e){var f=e.target.files[0];e.target.value='';if(f)cadAdd(f)};
 var cadQ=[],cadBusy=false;
-function cadAdd(f){if(pend||cadBusy){cadQ.push(f);toast('Na fila do Cadastro: '+cadQ.length)}else cadLoad(f)}
+function cadAdd(f){if(pend||cadBusy){cadQ.push(f);toast('Na fila do Adicionar: '+cadQ.length)}else cadLoad(f)}
 function cadNext(){var f=cadQ.shift();if(f)cadLoad(f)}
 async function cadLoad(f){cadBusy=true;
   $('cadSt').textContent='Analisando o arquivo…';$('cadForm').style.display='none';
@@ -438,31 +487,54 @@ function stSet(id,s){if(window.HQStatus){window.HQStatus.setItemStatus(id,s);ret
 function stLabel(s){return{nenhum:'Sem status',lendo:'Lendo',lido:'Lido',pausado:'Pausado',desistido:'Desistido'}[s]||'Sem status'}
 function stNext(s){return STLIST[(STLIST.indexOf(s)+1)%STLIST.length]}
 function stAgg(list){var m=stMap(),ss=list.map(function(r){return m[r.id]||'nenhum'});if(ss.every(function(s){return s==='lido'}))return'lido';if(ss.every(function(s){return s==='desistido'}))return'desistido';if(ss.some(function(s){return s==='lendo'})||(ss.some(function(s){return s==='lido'})&&ss.some(function(s){return s==='nenhum'})))return'lendo';if(ss.some(function(s){return s==='pausado'}))return'pausado';return'nenhum'}
-function rows(box,list,withTitle,after){list.forEach(function(r){var it=el('div','item');it.dataset.itemId=r.id;it.dataset.status=stOf(r.id);var im=r.cover?el('img'):el('div','ph');if(r.cover){im.src=r.cover;im.alt='Capa de '+(r.title||'HQ')}it.appendChild(im);
-  var m=el('div','m');m.appendChild(el('b',null,label(r,withTitle)));m.appendChild(el('span',null,(r.author||'Autor não informado')+' · '+prog(r)));it.appendChild(m);
-  var ac=el('div','acts'),rd=el('button','p','Ler');rd.onclick=function(){openReader(r)};ac.appendChild(rd);
-  var ed=el('button',null,'Editar');ed.onclick=function(){openEd({head:'Editar HQ',tf:true,title:r.title,author:r.author||'',volume:r.volume,chapter:r.chapter,vc:true,save:async function(v){r.title=v.title||'Sem título';r.author=v.author;r.volume=v.volume;r.chapter=v.chapter;await put(r);autoBk();after()}})};ac.appendChild(ed);
-  var stb=el('button',null,stLabel(stOf(r.id)));stb.title='Status de leitura — toque para mudar';stb.onclick=function(){var n=stNext(stOf(r.id));stSet(r.id,n);try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}stb.textContent=stLabel(n);it.dataset.status=n;toast(n==='nenhum'?'Status removido':'Status: '+stLabel(n))};ac.appendChild(stb);
-  var x=el('button','d','Excluir'),dz=el('button',null,'Cancelar');dz.style.display='none';
-  x.onclick=function(){if(x.dataset.s){stSet(r.id,'nenhum');try{localStorage.removeItem('hq:pos:'+r.id);localStorage.removeItem('hq:fi:'+r.id)}catch(e){}del(r.id).then(function(){toast('HQ excluída');after()})}else{x.dataset.s=1;x.textContent='Confirmar';rd.style.display='none';ed.style.display='none';stb.style.display='none';dz.style.display='block'}};
-  dz.onclick=function(){x.dataset.s='';x.textContent='Excluir';rd.style.display='block';ed.style.display='block';stb.style.display='block';dz.style.display='none'};
-  ac.appendChild(x);ac.appendChild(dz);it.appendChild(ac);box.appendChild(it)})}
+function rows(box,list,withTitle,after){list.forEach(function(r){var it=el('div','item');it.dataset.itemId=r.id;it.dataset.status=stOf(r.id);
+  var im=r.cover?el('img'):el('div','ph');if(r.cover){im.src=r.cover;im.alt='Capa de '+(r.title||'HQ')}it.appendChild(im);
+  var m=el('div','m');m.appendChild(el('b',null,label(r,withTitle)));
+  var st=stOf(r.id);
+  m.appendChild(el('span',null,(r.author||'Autor não informado')+' · '+prog(r)+(st!=='nenhum'?' · '+stLabel(st):'')));
+  it.appendChild(m);
+  it.title='Toque para ler';
+  it.onclick=function(){openReader(r)};
+  var dots=el('button','dots','⋯');dots.setAttribute('aria-label','Opções de '+label(r,true));
+  dots.onclick=function(e){e.stopPropagation();openMenu(label(r,true),[
+    {label:'▶ Ler',sub:prog(r),fn:function(){openReader(r)}},
+    {label:'Status: '+stLabel(stOf(r.id)),sub:'Lendo, lido, pausado ou desistido',fn:function(){
+      openMenu('Status de leitura',STLIST.map(function(x){return{label:(stOf(r.id)===x?'✓ ':'')+stLabel(x),fn:function(){
+        stSet(r.id,x);try{navigator.vibrate&&navigator.vibrate(8)}catch(e2){}
+        toast(x==='nenhum'?'Status removido':'Status: '+stLabel(x));after()}}}))}},
+    {label:'Editar dados',sub:'Título, volume, capítulo e autor',fn:function(){
+      openEd({head:'Editar HQ',tf:true,title:r.title,author:r.author||'',volume:r.volume,chapter:r.chapter,vc:true,
+        save:async function(v){r.title=v.title||'Sem título';r.author=v.author;r.volume=v.volume;r.chapter=v.chapter;await put(r);autoBk();after()}})}},
+    {label:'Excluir HQ',sub:'Apaga o arquivo e o progresso desta edição',danger:true,fn:function(){
+      openMenu('Excluir '+label(r,true)+'?',[
+        {label:'Sim, excluir',danger:true,fn:function(){stSet(r.id,'nenhum');
+          try{localStorage.removeItem('hq:pos:'+r.id);localStorage.removeItem('hq:fi:'+r.id);localStorage.removeItem('hq:at:'+r.id)}catch(e2){}
+          del(r.id).then(function(){toast('HQ excluída');after()})}},
+        {label:'Cancelar'}])}}
+  ])};it.appendChild(dots);box.appendChild(it)})}
 async function renderLib(){
-  var body=$('libBody');body.textContent='';$('gT').setAttribute('aria-pressed',by==='t');$('gA').setAttribute('aria-pressed',by==='a');
+  var body=$('libBody');body.textContent='';
   var recs;try{recs=await all()}catch(e){body.appendChild(el('p','sub','O armazenamento está indisponível neste navegador.'));return}
-  if(homeView&&homeView.type==='edit'&&trailDraft){renderTrailEdit(body,recs,stMap());return}
-  if(homeView&&homeView.type==='trail'){var tr=trailById(homeView.id);
-    if(tr){renderTrailPage(body,tr,recs,stMap());return}homeView=null}
-  if(!recs.length){$('libTop').style.display='none';$('libFlt').style.display='none';$('libSub').textContent='Nada por aqui ainda.';var b=el('button','p','Cadastrar a primeira HQ');b.onclick=function(){show('cad')};body.appendChild(b);return}
-  $('libTop').style.display=folder?'none':'flex';$('libFlt').style.display=folder?'none':'flex';
+  if(!recs.length){$('libFlt').style.display='none';$('res').style.display='none';body.style.display='block';$('libSub').textContent='Nada por aqui ainda.';var b=el('button','p','Adicionar a primeira HQ');b.onclick=function(){show('add')};body.appendChild(b);return}
+  if(!folder&&$('q').value.trim()){$('libFlt').style.display='none';body.style.display='none';$('res').style.display='block';
+    $('libSub').textContent='Resultados da busca. Apague o texto para voltar às séries.';renderSea(recs);return}
+  $('res').style.display='none';body.style.display='block';
+  $('libFlt').style.display=folder?'none':'flex';
   document.querySelectorAll('#libFlt button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===flt)});
   var key=function(r){return by==='t'?norm(r.title):norm(r.author)||'sem autor'},name=function(r){return by==='t'?r.title:(r.author||'Sem autor')};
   if(folder){var items=recs.filter(function(r){return key(r)===folder}).sort(ord);
     if(!items.length){folder=null;return renderLib()}
     $('libSub').textContent=name(items[0])+' · '+items.length+' itens';
     var back=el('button',null,'← Todas as pastas');back.style.marginBottom='12px';back.onclick=function(){folder=null;renderLib()};body.appendChild(back);
-    var ef=el('button',null,'Editar pasta'),t0=items[0].title,a0=items[0].author||'';ef.style.cssText='margin:0 0 12px 8px';
-    ef.onclick=function(){openEd({head:'Editar pasta',tf:by==='t',title:t0,author:a0,vc:false,save:async function(v){for(var k=0;k<items.length;k++){var q=items[k];if(by==='t'&&v.title&&v.title!==t0)q.title=v.title;if(v.author!==a0)q.author=v.author;await put(q)}folder=null;autoBk();renderLib()}})};body.appendChild(ef);
+    var t0=items[0].title,a0=items[0].author||'';
+    var ef=el('button',null,'⋯ Opções');ef.style.cssText='margin:0 0 12px 8px';
+    ef.onclick=function(){var opts=[];
+      if(by==='t')opts.push({label:'Criar trilha desta série',sub:'Começa uma trilha com estas edições, nesta ordem',fn:function(){
+        trailDraft={id:'',name:t0,onlyEss:false,items:items.map(function(r){return{id:r.id,kind:'e'}})};
+        homeView={type:'edit'};show('home',true);homeView={type:'edit'};renderHome()}});
+      opts.push({label:'Editar pasta',sub:by==='t'?'Renomear a série ou trocar o autor de todas as edições':'Trocar o autor de todas as edições',fn:function(){
+        openEd({head:'Editar pasta',tf:by==='t',title:t0,author:a0,vc:false,save:async function(v){for(var k=0;k<items.length;k++){var q=items[k];if(by==='t'&&v.title&&v.title!==t0)q.title=v.title;if(v.author!==a0)q.author=v.author;await put(q)}folder=null;autoBk();renderLib()}})}});
+      openMenu(name(items[0]),opts)};body.appendChild(ef);
     if(by==='t'){var sm2=stMap(),pct2=Math.round(100*items.reduce(function(a,r){return a+frac(r,sm2)},0)/items.length);
       var nx=nextToRead(items,sm2),hero=el('div','hero shero');
       var him=items[0].cover?el('img'):el('div','ph');if(items[0].cover){him.src=items[0].cover;him.alt='Capa de '+items[0].title}hero.appendChild(him);
@@ -472,9 +544,7 @@ async function renderLib(){
       hm.appendChild(el('span',null,pct2+'% da série lido'));
       var hb=el('button','p',nx?((posOf(nx)>0||sm2[nx.id]==='lendo'?'▶ Continuar · ':'▶ Ler · ')+label(nx,false)):'↻ Reler do início');
       hb.onclick=function(){if(nx)openReader(nx);else{var f=items[0];try{localStorage.removeItem('hq:pos:'+f.id);localStorage.removeItem('hq:fi:'+f.id)}catch(e){}stSet(f.id,'lendo');openReader(f)}};
-      hm.appendChild(hb);
-      var tb=el('button',null,'Criar trilha desta série');tb.onclick=function(){trailDraft={id:'',name:items[0].title,onlyEss:false,items:items.map(function(r){return{id:r.id,kind:'e'}})};homeView={type:'edit'};show('home',true);homeView={type:'edit'};renderHome()};
-      hm.appendChild(tb);hero.appendChild(hm);body.appendChild(hero);
+      hm.appendChild(hb);hero.appendChild(hm);body.appendChild(hero);
       var gps=gapsOf(items);if(gps.length){var gc=el('div','card gapCard');gc.appendChild(el('b',null,'Mapa de lacunas'));
         var gp=el('p','sub','Edições que faltam entre as que você tem:');gp.style.margin='6px 0 10px';gc.appendChild(gp);
         gps.slice(0,40).forEach(function(g){gc.appendChild(el('span','badge','Falta '+(g.volume!==''&&g.volume!=null?'Vol. '+g.volume+' · ':'')+'Cap. '+g.chapter))});
@@ -498,7 +568,10 @@ async function renderLib(){
     f.setAttribute('aria-label',g[k].n+', '+g[k].l.length+(g[k].l.length>1?' itens':' item')+', '+pct+'% lido');
     f.onclick=function(){folder=k;renderLib();window.scrollTo(0,0)};grid.appendChild(f)});
   body.appendChild(grid)}
-$('gT').onclick=function(){by='t';folder=null;renderLib()};$('gA').onclick=function(){by='a';folder=null;renderLib()};
+$('libMenu').onclick=function(){openMenu('Biblioteca',[
+  {label:(by==='t'?'✓ ':'')+'Agrupar por título',sub:'Uma pasta para cada série',fn:function(){by='t';folder=null;renderLib()}},
+  {label:(by==='a'?'✓ ':'')+'Agrupar por autor',sub:'Uma pasta para cada autor ou editora',fn:function(){by='a';folder=null;renderLib()}}
+])};
 document.querySelectorAll('#libFlt button').forEach(function(b){b.onclick=function(){flt=b.dataset.f;folder=null;renderLib()}});
 function frac(r,sm){if(sm[r.id]==='lido')return 1;var q=NaN;try{q=parseInt(localStorage.getItem('hq:pos:'+r.id),10)}catch(e){}return isNaN(q)||!r.pages?0:Math.min(1,(q+1)/r.pages)}
 /* ---------- início (Fase 1: fileiras estilo Netflix) ---------- */
@@ -525,7 +598,7 @@ function cardItem(r,sm){var c=el('button','rcard');c.appendChild(coverEl(r.cover
 function rail(body,title,sub,cards){if(!cards.length)return;body.appendChild(el('h2','secT',title));if(sub)body.appendChild(el('p','secS',sub));
   var r=el('div','rail');cards.forEach(function(c){r.appendChild(c)});body.appendChild(r)}
 /* ---------- trilhas de leitura (Fase 2) ---------- */
-var homeView=null,trailDraft=null;
+var homeView=null,trailDraft=null,trailEdit=false;
 function loadTrails(){try{var a=JSON.parse(localStorage.getItem('hq:trails')||'[]');if(!Array.isArray(a))return[];
   return a.filter(function(t){return t&&typeof t.id==='string'&&typeof t.name==='string'&&Array.isArray(t.items)})
     .map(function(t){return{id:t.id,name:t.name.slice(0,80),onlyEss:!!t.onlyEss,created:t.created||0,
@@ -550,7 +623,7 @@ function cardTrail(t,map,sm){var st=trailStats(t,map,sm),cover=st.next?st.next.r
   c.appendChild(el('small',null,st.done+' de '+st.existing+' lidas'+(st.pct?' · '+st.pct+'%':'')));
   if(st.pct>0&&st.pct<100)c.appendChild(pbarEl(st.pct));
   c.setAttribute('aria-label','Abrir a trilha '+t.name);
-  c.onclick=function(){homeView={type:'trail',id:t.id};renderHome();window.scrollTo(0,0)};return c}
+  c.onclick=function(){homeView={type:'trail',id:t.id};trailEdit=false;renderHome();window.scrollTo(0,0)};return c}
 function openInTrail(t,idx,map){var e=t.items[idx],r=map[e.id];if(!r)return;
   if(stOf(r.id)==='lido'){try{localStorage.removeItem('hq:pos:'+r.id);localStorage.removeItem('hq:fi:'+r.id)}catch(x){}stSet(r.id,'lendo')}
   openReader(r,t.id)}
@@ -567,16 +640,26 @@ function renderTrailPage(body,t,recs,sm){var map=recMapOf(recs),st=trailStats(t,
   else if(st.existing){var rb=el('button','p','↻ Reler a trilha');rb.onclick=function(){
       var i=t.items.map(function(e){return!!map[e.id]}).indexOf(true);openInTrail(t,i,map)};hm.appendChild(rb);
     hm.appendChild(el('span',null,'Trilha concluída 🎉'))}
-  var tg=el('button',null,'Só essenciais');tg.setAttribute('aria-pressed',!!t.onlyEss);
-  tg.onclick=function(){var a=loadTrails(),x=a.filter(function(y){return y.id===t.id})[0];if(x){x.onlyEss=!x.onlyEss;saveTrails(a)}renderHome()};
-  hm.appendChild(tg);
-  var ed=el('button',null,'Editar trilha');ed.onclick=function(){
-    trailDraft={id:t.id,name:t.name,onlyEss:!!t.onlyEss,items:t.items.map(function(e){return{id:e.id,kind:e.kind}})};
-    homeView={type:'edit'};renderHome();window.scrollTo(0,0)};hm.appendChild(ed);
-  var del=el('button','d','Excluir trilha');del.onclick=function(){
-    if(del.dataset.s){saveTrails(loadTrails().filter(function(y){return y.id!==t.id}));homeView=null;toast('Trilha excluída');renderHome()}
-    else{del.dataset.s=1;del.textContent='Confirmar exclusão'}};hm.appendChild(del);
+  var menuB=el('button',null,'⋯ Opções da trilha');
+  menuB.onclick=function(){openMenu(t.name,[
+    {label:(t.onlyEss?'✓ ':'')+'Só essenciais',sub:'Ligado, o avanço automático pula os complementares',fn:function(){
+      var a=loadTrails(),x=a.filter(function(y){return y.id===t.id})[0];if(x){x.onlyEss=!x.onlyEss;saveTrails(a)}renderHome()}},
+    {label:'Editar trilha',sub:'Nome, edições e ordem',fn:function(){
+      trailDraft={id:t.id,name:t.name,onlyEss:!!t.onlyEss,items:t.items.map(function(e){return{id:e.id,kind:e.kind}})};
+      homeView={type:'edit'};renderHome();window.scrollTo(0,0)}},
+    {label:'Excluir trilha',sub:'As HQs continuam na biblioteca',danger:true,fn:function(){
+      openMenu('Excluir a trilha '+t.name+'?',[
+        {label:'Sim, excluir',danger:true,fn:function(){saveTrails(loadTrails().filter(function(y){return y.id!==t.id}));
+          homeView=null;toast('Trilha excluída');renderHome()}},
+        {label:'Cancelar'}])}}
+  ])};hm.appendChild(menuB);
   hero.appendChild(hm);body.appendChild(hero);
+  var listHead=el('div','row');listHead.style.cssText='justify-content:space-between;margin:4px 0 10px';
+  listHead.appendChild(el('h2','secT','Edições'));
+  var editT=el('button',null,trailEdit?'Concluir':'Editar ordem');
+  editT.title='Mostra os controles de mover, essencial/complementar e tirar';
+  editT.onclick=function(){trailEdit=!trailEdit;renderHome()};listHead.appendChild(editT);body.appendChild(listHead);
+  if(trailEdit)body.appendChild(el('p','secS','Use ↑ ↓ para mudar a ordem. Essencial é o que a história exige; complementar é opcional.'));
   if(!t.items.length){body.appendChild(el('p','sub','Trilha vazia. Toque em Editar trilha para adicionar edições.'));return}
   t.items.forEach(function(e,i){var r=map[e.id];
     if(i>0){var prev=map[t.items[i-1].id];
@@ -588,7 +671,7 @@ function renderTrailPage(body,t,recs,sm){var map=recMapOf(recs),st=trailStats(t,
             gm2.appendChild(el('span',null,r.title+' · edição que você ainda não tem'));gh.appendChild(gm2);body.appendChild(gh)}
           if(c2>c1+6){var gh2=el('div','trow ghost');var gm3=el('div','tm');
             gm3.appendChild(el('b',null,'Faltam os Cap. '+(c1+6)+' a '+(c2-1)));gh2.appendChild(gm3);body.appendChild(gh2)}}}}
-    var row=el('div','trow'+(r?'':' ghost'));
+    var row=el('div','trow'+(r?' tap':' ghost'));if(r&&!trailEdit){row.title='Toque para ler';row.onclick=function(){openInTrail(t,i,map)}}
     row.appendChild(r?coverEl(r.cover,'Capa de '+r.title):el('div','ph'));
     var m=el('div','tm');
     m.appendChild(el('b',null,(i+1)+'. '+(r?label(r,true):'Edição removida da biblioteca')));
@@ -597,8 +680,7 @@ function renderTrailPage(body,t,recs,sm){var map=recMapOf(recs),st=trailStats(t,
     var bd=el('span','badge'+(e.kind==='c'?' comp':''),e.kind==='c'?'Complementar':'Essencial');m.appendChild(bd);
     if(r&&sm[r.id]==='lido')m.appendChild(el('span','badge done','Lida ✓'));
     row.appendChild(m);
-    var ta=el('div','ta');
-    if(r){var rd2=el('button','p','Ler');rd2.onclick=function(){openInTrail(t,i,map)};ta.appendChild(rd2)}
+    if(trailEdit){var ta=el('div','ta');
     var up=el('button',null,'↑');up.setAttribute('aria-label','Mover para cima');up.disabled=i===0;
     up.onclick=function(){moveTrailItem(t.id,i,-1)};ta.appendChild(up);
     var dn=el('button',null,'↓');dn.setAttribute('aria-label','Mover para baixo');dn.disabled=i===t.items.length-1;
@@ -609,7 +691,8 @@ function renderTrailPage(body,t,recs,sm){var map=recMapOf(recs),st=trailStats(t,
     var rm=el('button','d','✕');rm.setAttribute('aria-label','Tirar da trilha');
     rm.onclick=function(){var a=loadTrails(),x=a.filter(function(y){return y.id===t.id})[0];
       if(x){x.items.splice(i,1);saveTrails(a)}renderHome()};ta.appendChild(rm);
-    row.appendChild(ta);body.appendChild(row)})}
+    row.appendChild(ta)}
+    body.appendChild(row)})}
 function moveTrailItem(id,i,d){var a=loadTrails(),t=a.filter(function(y){return y.id===id})[0];if(!t)return;
   var j=i+d;if(j<0||j>=t.items.length)return;var tmp=t.items[i];t.items[i]=t.items[j];t.items[j]=tmp;saveTrails(a);renderHome()}
 function renderTrailEdit(body,recs,sm){var map=recMapOf(recs),d=trailDraft;
@@ -667,9 +750,11 @@ function renderTrailEdit(body,recs,sm){var map=recMapOf(recs),d=trailDraft;
 async function renderHome(){
   var body=$('homeBody');if(!body)return;body.textContent='';
   var recs;try{recs=await all()}catch(e){body.appendChild(el('p','sub','O armazenamento está indisponível neste navegador.'));return}
+  if(homeView&&homeView.type==='edit'&&trailDraft){renderTrailEdit(body,recs,stMap());return}
+  if(homeView&&homeView.type==='trail'){var tr=trailById(homeView.id);
+    if(tr){renderTrailPage(body,tr,recs,stMap());return}homeView=null}
   if(!recs.length){body.appendChild(el('p','sub','Sua banca está vazia. Cadastre ou importe a primeira HQ para ela aparecer aqui, com capa e progresso.'));
-    var b1=el('button','p','Cadastrar uma HQ');b1.onclick=function(){show('cad')};body.appendChild(b1);
-    var b2=el('button',null,'Importar várias');b2.style.marginLeft='8px';b2.onclick=function(){show('drv')};body.appendChild(b2);return}
+    var b1=el('button','p','Adicionar a primeira HQ');b1.onclick=function(){show('add')};body.appendChild(b1);return}
   var sm=stMap(),hide=contHide(),last='';try{last=localStorage.getItem('hq:last')||''}catch(e){}
   var cont=recs.filter(function(r){var st=sm[r.id]||'nenhum';return st!=='lido'&&st!=='desistido'&&hide.indexOf(r.id)<0&&(st==='lendo'||st==='pausado'||posOf(r)>0||r.id===last)})
     .sort(function(a,b){return (b.id===last)-(a.id===last)||readAt(b)-readAt(a)||(b.added||0)-(a.added||0)});
@@ -688,14 +773,9 @@ async function renderHome(){
   trailCards.push(newCard);
   rail(body,'Minhas trilhas','Suas ordens de leitura, misturando séries.',trailCards);
   var series=seriesOf(recs,sm);
-  var seed=recs.filter(function(r){var st=sm[r.id];return st==='lendo'||st==='lido'}).sort(function(a,b){return readAt(b)-readAt(a)||(b.added||0)-(a.added||0)})[0];
-  if(seed&&seed.author){var rec=series.filter(function(s){return s.key!==norm(seed.title)&&norm(s.author)===norm(seed.author)&&s.pct<100})
-      .sort(function(a,b){return b.added-a.added}).slice(0,12);
-    rail(body,'Porque você leu '+seed.title,'Mais de '+seed.author+' na sua coleção.',rec.map(function(s){return cardSeries(s)}))}
   rail(body,'Recém-adicionadas','',series.slice().sort(function(a,b){return b.added-a.added}).slice(0,12).map(function(s){return cardSeries(s)}));
   rail(body,'Séries em andamento','',series.filter(function(s){return s.pct>0&&s.pct<100}).sort(function(a,b){return b.at-a.at}).slice(0,12).map(function(s){return cardSeries(s)}));
-  rail(body,'Para reler','Séries que você já terminou.',series.filter(function(s){return s.pct>=100}).sort(function(a,b){return b.at-a.at}).slice(0,12).map(function(s){return cardSeries(s,'Concluída · toque para reler')}));
-  rail(body,'Todas as séries','',series.slice().sort(function(a,b){return a.title.localeCompare(b.title,undefined,{sensitivity:'base'})}).slice(0,24).map(function(s){return cardSeries(s)}))}
+}
 
 /* ---------- configurações: armazenamento ---------- */
 async function storInfo(){try{var r=await all(),s=r.reduce(function(a,x){return a+(x.size||0)},0);$('stInfo').textContent=r.length+' arquivos · '+(s/1048576).toFixed(1)+' MB neste aparelho.'}catch(e){$('stInfo').textContent='Armazenamento indisponível.'}}
@@ -734,7 +814,7 @@ async function impFiles(fs,st){var ok=0,bad=[],dup=0;
 $('lnkGo').onclick=async function(){var us=$('lnk').value.split(/\s+/).filter(Boolean),st=$('lnkSt'),fs=[],tf=[],bad=[];if(!us.length)return;
   for(var i=0;i<us.length;i++){try{var gf=await getLink(us[i],st,'Baixando '+(i+1)+' de '+us.length+'… ');if(tgParse(us[i]))tf.push(gf);else fs.push(gf)}catch(err){bad.push(us[i]+' ('+((err&&err.message)||'erro')+')')}}
   if(fs.length){await impFiles(fs,st);$('lnk').value=''}
-  if(tf.length){tf.forEach(cadAdd);$('lnk').value='';st.textContent=tf.length+' arquivo(s) do Telegram enviado(s) ao Cadastro.';show('cad')}
+  if(tf.length){tf.forEach(cadAdd);$('lnk').value='';st.textContent=tf.length+' arquivo(s) do Telegram enviado(s) ao Adicionar.';show('cad')}
   if(bad.length)st.textContent+=' Não baixei: '+bad.join('; ')+'. Se for bloqueio do navegador (CORS), no APK ative o HTTP nativo do Capacitor.'};
 /* gancho para o APK: o plugin de "compartilhar/abrir com" chama window.hqImportFiles([File,...]) */
 window.hqImportFiles=function(fs){show('drv');return impFiles(Array.prototype.slice.call(fs),$('drvSt'))};
@@ -783,19 +863,19 @@ $('tgQs').onclick=function(){tgRun(async function(){
       b.disabled=true;$('tgEr').textContent='';
       try{var out=await TG().fetch(it.key,it.id,{onProgress:function(d,t){b.textContent=t?Math.round(d*100/t)+'%':fmtMB(d)}});
         b.textContent='Conferindo…';var f=await asComic(out.blob,out.name||it.name);
-        cadAdd(f);b.textContent='No Cadastro ✓';toast('Confira os dados no Cadastro');show('cad')}
+        cadAdd(f);b.textContent='Em Adicionar ✓';toast('Confira os dados em Adicionar');show('cad')}
       catch(err){b.disabled=false;b.textContent='Importar';$('tgEr').textContent='Erro: '+((err&&err.message)||err)}};
     row.appendChild(b);box.appendChild(row)})})};
 $('tgQ').addEventListener('keydown',function(e){if(e.key==='Enter')$('tgQs').click()});
 
 /* ---------- pesquisa ---------- */
-async function renderSea(){var box=$('res');box.textContent='';var q=norm($('q').value);
-  var recs;try{recs=await all()}catch(e){return}
+async function renderSea(recsIn){var box=$('res');box.textContent='';var q=norm($('q').value);
+  var recs=recsIn;if(!recs){try{recs=await all()}catch(e){return}}
   var hit=recs.filter(function(r){return !q||norm([r.title,r.author,r.fname,r.volume!==''?'vol '+r.volume:'',r.chapter!==''?'cap '+r.chapter:''].join(' ')).indexOf(q)>-1})
     .sort(function(a,b){return a.title.localeCompare(b.title,undefined,{sensitivity:'base'})||ord(a,b)});
   if(!hit.length){box.appendChild(el('p','sub',q?'Nada encontrado para essa busca.':'A biblioteca está vazia.'));return}
   rows(box,hit,true,renderSea)}
-var qt=0;$('q').oninput=function(){clearTimeout(qt);qt=setTimeout(renderSea,150)};
+var qt=0;$('q').oninput=function(){clearTimeout(qt);qt=setTimeout(function(){folder=null;renderLib()},150)};
 
 /* ---------- leitor ---------- */
 var NATIVE=!!(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App);
@@ -894,7 +974,7 @@ function exitZoom(){
   Z.on=false;Z.s=1;zv.classList.remove('on');rd.style.overflow='';draw(false);
   var r=$('pic').getBoundingClientRect();rd.scrollTop+=r.top+v*r.height-(Z.vt+Z.vh/2)}
 function dropZoom(){Z.on=false;Z.s=1;zv.classList.remove('on');rd.style.overflow='';draw(false)}
-function resetZoom(){gm=0;FL=[];fi=-1;AN={};glabel();zh.textContent='';Z.on=false;Z.s=1;zv.classList.remove('on');rd.style.overflow='';endLens();G=null;clearTimeout(lensT);clearTimeout(zoneT);$('zbtn').textContent='🔍'}
+function resetZoom(){gm=0;FL=[];fi=-1;AN={};glabel();zh.textContent='';Z.on=false;Z.s=1;zv.classList.remove('on');rd.style.overflow='';endLens();G=null;clearTimeout(lensT);clearTimeout(zoneT);$('zbtn').textContent='🔍 Zoom'}
 function rebase(d){zp.src=d;syncGeom();Z.s=1;Z.x=0;Z.y=0;clampZ();draw(false)}
 function toggleZoom(x,y){if(Z.on&&Z.s>1.3)exitZoom();else if(Z.on){zoomAt(2.5,x,y);clampZ();draw(true)}else enterZoom(2.5,x,y)}
 function ctr(){var h=$('rdh').getBoundingClientRect(),f=$('rdf').getBoundingClientRect();return{x:innerWidth/2,y:(h.bottom+f.top)/2}}
@@ -960,7 +1040,7 @@ zv.addEventListener('wheel',function(e){e.preventDefault();var ns=Math.max(1,Mat
 zv.addEventListener('dblclick',function(e){if(Date.now()-noClick>600)toggleZoom(e.clientX,e.clientY)});
 /* ---------- leitura guiada: quadros e balões ---------- */
 var gm=0,FL=[],fi=-1,AN={},arr='';
-function glabel(){var b=$('gbtn');b.textContent='🎯';b.setAttribute('aria-pressed',!!gm);$('gRe').style.display=gm?'':'none'}
+function glabel(){var b=$('gbtn');b.textContent='🎯 Quadros';b.setAttribute('aria-pressed',!!gm);$('gRe').style.display=gm?'':'none'}
 function analyze2(img){
   var W=800,H=Math.max(50,Math.round(img.naturalHeight*W/img.naturalWidth)),c=document.createElement('canvas');c.width=W;c.height=H;
   var cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,W,H);
@@ -1114,7 +1194,7 @@ $('gRe').onclick=function(){if(!gm||!pages.length)return;
 $('gbtn').onclick=function(){
   if(!gm){if(!pages.length||$('pic').hidden)return;gm=1;glabel();arr='';guideStart(true);
     var first=true;try{first=!localStorage.getItem('hq:tip2');localStorage.setItem('hq:tip2','1')}catch(e){}
-    toast(first?'Toque num quadro para ampliar · setas: próximo':'Leitura guiada ligada')}
+    toast(first?'Toque num quadro para ampliar · ↻ reconhece os quadros de novo':'Leitura guiada ligada')}
   else if(fi>=0)overview();
   else{gm=0;glabel();FL=[];fi=-1;zh.textContent='';exitZoom();go(cur)}};
 /* ---------- extras ---------- */
@@ -1191,6 +1271,8 @@ $('fileRst').onchange=async function(e){
   storInfo()};
 /* ---------- voltar do Android e recuperação da interface ---------- */
 function goBack(){
+  if($('menu').classList.contains('on')){closeMenu();return}
+  if($('help').classList.contains('on')){$('help').classList.remove('on');return}
   if(!$('ed').hidden){closeEd();return}
   if(rd.classList.contains('on')){
     if(Z.on){if(gm&&fi>=0)overview();else{if(gm){gm=0;glabel();FL=[];fi=-1;zh.textContent=''}exitZoom()}return}
