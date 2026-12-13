@@ -30,6 +30,9 @@ if(verCmp(v,APPV)>0){st.textContent='Nova versão: '+v+' (você está na '+APPV+
 st.style.textDecoration='underline';st.onclick=function(){if(asset)window.open(asset.browser_download_url,'_blank')}}
 else st.textContent='Você já está na mais recente ('+APPV+').';
 }catch(e){st.textContent='Não consegui verificar. Tente de novo.'}};
+var _bg=$('bgDlT');if(_bg){_bg.checked=S.bgdl!==false;
+_bg.onchange=function(){S.bgdl=_bg.checked;apply();
+toast(S.bgdl?'Downloads em segundo plano ativados':'Downloads só com o app aberto')}}
 var _cv=$('cvKey');if(_cv){_cv.value=cvKey();
 _cv.onchange=function(){try{localStorage.setItem('hq:cvkey',_cv.value.trim())}catch(e){}
 toast(_cv.value.trim()?'Chave do Comic Vine salva neste aparelho':'Chave removida')}}
@@ -38,7 +41,7 @@ $('helpBtn').onclick=function(){$('help').classList.add('on')};
 $('helpX').onclick=function(){$('help').classList.remove('on')};
 $('help').addEventListener('click',function(e){if(e.target===$('help'))$('help').classList.remove('on')});
 function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(function(){t.style.display='none'},2600)}
-var S={theme:'',acc:'#d62828',fitH:false,rtl:false,gb:true,sw:'',curl:false,br:100,gs:'n',bl:true,abk:false,nav:window.Capacitor?'t':'b'};
+var S={theme:'',acc:'#d62828',fitH:false,rtl:false,gb:true,sw:'',curl:false,br:100,gs:'n',bl:true,abk:false,bgdl:true,nav:window.Capacitor?'t':'b'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('hq:set')||'{}'))}catch(e){}
 function placeNav(){var n=$('tabs'),a=$('awn');if(!n||!a)return;if(S.nav==='t'){if(n.previousElementSibling!==a)a.after(n);document.body.classList.add('navtop')}else{if(n.nextElementSibling)document.body.appendChild(n);document.body.classList.remove('navtop')}}
 function apply(){placeNav();var r=document.documentElement;r.style.setProperty('--acc',S.acc);if(S.theme)r.setAttribute('data-theme',S.theme);else r.removeAttribute('data-theme');$('stage').classList.toggle('h',S.fitH);r.style.setProperty('--br',(S.br||100)/100);try{localStorage.setItem('hq:set',JSON.stringify(S))}catch(e){}}
@@ -569,7 +572,7 @@ $('wipe').onclick=function(){var b=this;if(b.dataset.s){try{localStorage.removeI
 $('wipeNo').onclick=function(){var b=$('wipe');b.dataset.s='';b.textContent='Apagar toda a biblioteca';this.style.display='none'};
 $('fileDrv').onchange=function(e){var fs=Array.prototype.slice.call(e.target.files);e.target.value='';if(fs.length)impFiles(fs,$('drvSt'))};
 function directUrl(u){var m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/open\?id=([\w-]+)/);return m?'https://drive.google.com/uc?export=download&id='+m[1]:u}
-function bgDl(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.BgDl}
+function bgDl(){if(S.bgdl===false)return null;return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.BgDl}
 async function bgDownload(du,u,st,tag){
 var P=bgDl(),pend={};try{pend=JSON.parse(localStorage.getItem('hq:bgdl')||'{}')}catch(e){}
 var nm;try{nm=decodeURIComponent(du.split('?')[0].split('/').pop())||'arquivo.cbz'}catch(e){nm='arquivo.cbz'}
