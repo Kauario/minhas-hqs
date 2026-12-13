@@ -1,0 +1,10 @@
+# Gerado pelo preparar.mjs (postinstall) a partir de hqtg-src.js.
+# Não precisa ficar no repositório: o build regenera antes de montar o www.
+hqtg-adapter.js
+
+# Saída do build (gerada no GitHub Actions)
+www/
+android/
+node_modules/
+*.apk
+cert.txt
