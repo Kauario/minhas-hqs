@@ -1,0 +1,39 @@
+/* status-borders.css
+ * Cores de contorno (borda) para Pastas e HQs conforme status de leitura.
+ * No Minhas HQs, os itens da biblioteca são .item e as pastas são .fold;
+ * .card-item fica para compatibilidade com o módulo original.
+ * Só a cor da borda e a sombra mudam — largura e raio são do tema do app.
+ */
+.item,
+.fold,
+.card-item {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.item[data-status="lido"],
+.fold[data-status="lido"],
+.card-item[data-status="lido"] {
+  border-color: #22c55e;
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35);
+}
+
+.item[data-status="lendo"],
+.fold[data-status="lendo"],
+.card-item[data-status="lendo"] {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+}
+
+.item[data-status="pausado"],
+.fold[data-status="pausado"],
+.card-item[data-status="pausado"] {
+  border-color: #eab308;
+  box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.35);
+}
+
+.item[data-status="desistido"],
+.fold[data-status="desistido"],
+.card-item[data-status="desistido"] {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
+}
