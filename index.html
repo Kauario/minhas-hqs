@@ -1,333 +1,13 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: wss:; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Minhas HQs</title>
-<!-- Minhas HQs: leitor pessoal de quadrinhos -->
-<link rel="stylesheet" href="status-borders.css">
-<style>
-:root{--bg:#f6f6f8;--card:#fff;--fg:#1b1c22;--mute:#6a6c78;--line:#dedfe6;--acc:#3b4cca;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1014;--card:#181a20;--fg:#e7e8ee;--mute:#8b8e9b;--line:#272a33}}
-:root[data-theme="dark"]{--bg:#0f1014;--card:#181a20;--fg:#e7e8ee;--mute:#8b8e9b;--line:#272a33}
-*{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:40}
-h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
-.pane{display:none;max-width:720px;margin:0 auto;padding:18px 16px 96px}
-.pane.on{display:block}
-.sub{color:var(--mute);margin:0 0 16px;line-height:1.45}
-button,.btn{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;min-height:40px;display:inline-block}
-button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.p{background:var(--acc);border-color:var(--acc);color:#fff}
-button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc);font-weight:600}
-button:disabled{opacity:.35;cursor:default}
-.d{color:#c0392b}
-input[type=text],input[type=number],input[type=search]{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
-label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.drop{border:1.5px dashed var(--line);border-radius:14px;padding:26px 16px;text-align:center;background:var(--card)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-.fold{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;padding:0;display:block;width:100%}
-.fold img,.fold .ph{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--line)}
-.fold b{display:block;padding:8px 10px 0;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
-.fold span{display:block;padding:2px 10px 10px;font-size:12px;color:var(--mute)}
-.item{display:flex;gap:12px;align-items:center;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
-.item img,.item .ph{width:44px;height:64px;object-fit:cover;border-radius:6px;background:var(--line);flex:none}
-.item .m{flex:1;min-width:0}.item .m b{display:block;font-size:14px;overflow-wrap:anywhere}.item .m span{font-size:12px;color:var(--mute)}
-.item button{padding:6px 10px;min-height:34px;font-size:13px}
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-#tabs button{flex:1;border:0;border-radius:0;background:none;padding:8px 2px 7px;font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
-#tabs button i{font-style:normal;font-size:19px;line-height:1}
-#tabs button[aria-selected="true"]{color:var(--acc);font-weight:600}
-.sw{width:44px;height:44px;border-radius:50%;padding:0;min-height:0;border:2px solid var(--line)}
-.sw[aria-pressed="true"]{border-color:var(--fg)}
-#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;display:none;font-size:14px}
-#rd{display:none;position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px)}
-#rd.on{display:block}
-#rdh{position:sticky;top:0;z-index:4;display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line)}
-#rdh .t{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#stage{text-align:center;padding-bottom:84px}
-#stage img{display:block;margin:0 auto;max-width:100%;height:auto;user-select:none}
-#stage.h img{max-height:calc(100vh - 140px);width:auto}
-#rdf{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;gap:10px;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
-#rdf input{flex:1;min-width:0;accent-color:var(--acc)}
-input[type=range]{height:36px;cursor:pointer}
-.zone{position:fixed;top:60px;bottom:64px;width:28%;z-index:1;background:none;border:0;border-radius:0}
-#zl{left:0}#zr{right:0}
-#rd{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-#rdh .zb{flex:none;padding:6px 12px;min-height:36px}
-#zv{display:none;position:fixed;left:0;right:0;z-index:2;overflow:hidden;touch-action:none;background:var(--bg)}
-#zv.on{display:block}
-#zpic{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;will-change:transform}
-#zpic.a{transition:transform .2s ease}
-#cnt{font-size:13px;font-weight:700;color:var(--fg);white-space:nowrap}
-#prev,#next{flex:none;width:56px;height:48px;min-height:48px;padding:0;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}
-#zh{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;--s:1}
-#zh.a{transition:transform .2s ease}
-#zh i{position:absolute;box-sizing:border-box;border:calc(2.5px / var(--s)) solid var(--acc);border-radius:calc(8px / var(--s));background:rgba(59,76,202,.14);background:color-mix(in srgb,var(--acc) 14%,transparent)}
-#zh i.p{border-style:dashed;border-color:#e08a00;background:none}
-#zh.f i{opacity:.3}#zh.f i.c{opacity:1}
-#pic,#pic2,#zpic{filter:brightness(var(--br,1))}
-#spread{display:flex;justify-content:center;align-items:flex-start}
-#spread img{min-width:0;width:100%}
-#spread img[hidden]{display:none}
-#spread.rtl{flex-direction:row-reverse}
-#spread.duo{height:calc(100vh - 128px);height:calc(100dvh - 128px)}
-#spread.duo img{width:auto;max-width:50%;height:100%;object-fit:contain;margin:0;flex:none}
-#spread.solo img{width:auto;max-width:100%;height:calc(100vh - 128px);height:calc(100dvh - 128px);object-fit:contain;margin:0 auto}
-#lens{display:none;position:fixed;z-index:60;width:160px;height:160px;border-radius:50%;border:3px solid var(--acc);box-shadow:0 4px 18px rgba(0,0,0,.45);background-color:#fff;background-repeat:no-repeat;pointer-events:none}
-#zb{position:absolute;inset:0;display:none;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:rgba(0,0,0,.25);transition:opacity .15s}
-
-/* ===== banca de jornal, refinado ===== */
-@font-face{font-family:"Bangers";src:local("Bangers"),url("bangers.woff2")}
-:root{--bg:#f1e8cf;--card:#fffcf2;--fg:#15130f;--mute:#5d5646;--line:#15130f;--bd:#15130f;--sh:#15130f;--dot:rgba(21,19,15,.10);--sun:#ffd23f;--fd:"Bangers","Impact","Arial Narrow",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16130e;--card:#241f17;--fg:#f3ebd6;--mute:#aaa089;--line:#f3ebd6;--bd:#f3ebd6;--sh:#000;--dot:rgba(243,235,214,.06)}}
-:root[data-theme="dark"]{--bg:#16130e;--card:#241f17;--fg:#f3ebd6;--mute:#aaa089;--line:#f3ebd6;--bd:#f3ebd6;--sh:#000;--dot:rgba(243,235,214,.06)}
-body{background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.3px,transparent 1.5px);background-size:9px 9px;-webkit-tap-highlight-color:transparent}
-::selection{background:var(--sun);color:#15130f}
-:focus-visible{outline:3px solid var(--acc)!important;outline-offset:2px}
-#awn{padding:14px 16px 10px;text-align:center;background:var(--bg);border-bottom:4px double var(--bd)}
-#awn b{display:block;font:400 clamp(34px,9vw,54px)/.95 var(--fd);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);text-shadow:3px 3px 0 var(--bd)}
-#awn small{display:block;margin-top:8px;font:800 10.5px/1 system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--fg)}
-.pane{padding:18px 16px 108px}
-h1{display:flex;align-items:center;gap:12px;font:400 30px/1 var(--fd);letter-spacing:.05em;text-transform:uppercase;color:var(--fg);margin:4px 0 8px}
-h1::after{content:"";flex:1;height:7px;border-top:3px solid var(--bd);border-bottom:1px solid var(--bd)}
-.sub{font-size:14px;color:var(--mute)}
-button,.btn{border:2.5px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg);font:800 12.5px/1.1 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;min-height:48px;padding:12px 16px;box-shadow:3px 3px 0 var(--sh);transition:transform .08s,box-shadow .08s}
-button:active,.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
-.p{background:var(--acc);border-color:var(--bd);color:#fff}
-button[aria-pressed="true"]:not(.sw){background:var(--sun);border-color:var(--bd);color:#15130f}
-.d{color:#c0392b}
-.sw{box-shadow:2px 2px 0 var(--sh)}.sw[aria-pressed="true"]{outline:3px solid var(--fg);outline-offset:2px}
-input[type=text],input[type=number],input[type=search],input[type=password],textarea{font:inherit;font-size:16px;padding:13px 12px;background:var(--card);color:var(--fg);border:2.5px solid var(--bd)!important;border-radius:6px!important}
-label.f{font:800 12px/1 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--fg);margin:14px 0 6px}
-.card,.item,.drop,.grp{background:var(--card);border:2.5px solid var(--bd);border-radius:8px;box-shadow:4px 4px 0 var(--sh)}
-.drop{border-style:dashed;background-image:radial-gradient(var(--dot) 1.3px,transparent 1.5px);background-size:9px 9px}
-.grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:20px 14px}
-.fold{position:relative;border:2.5px solid var(--bd);border-radius:4px;box-shadow:4px 4px 0 var(--sh);background:var(--card);overflow:hidden;transition:transform .12s,box-shadow .12s}
-.fold:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sh)}
-.fold img,.fold .ph{aspect-ratio:2/3;object-fit:cover;border-bottom:2.5px solid var(--bd)}
-.fold .ph,.item .ph{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,var(--sun) 0 12px,#fff3b0 12px 24px);font:400 30px var(--fd);color:#15130f}
-.fold .ph::after,.item .ph::after{content:"HQ"}
-.item .ph{font-size:16px}
-.fold b{font:400 18px/1.05 var(--fd);letter-spacing:.04em;text-transform:uppercase;padding:9px 10px 11px}
-.fold span{position:absolute;top:8px;left:8px;padding:3px 8px;background:var(--sun);color:#15130f;border:2px solid #15130f;border-radius:999px;font:900 10.5px/1.1 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:2px 2px 0 #15130f}
-.item{gap:12px;padding:12px;margin-bottom:12px}
-.item img,.item .ph{border:2px solid var(--bd);border-radius:3px}
-.item b{font-weight:800;font-size:14px}.item .m span{font-size:12px;color:var(--mute)}
-.item button{min-height:44px;padding:8px 12px;font-size:12px}
-#tabs{gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:3px solid var(--bd)}
-#tabs button{min-height:52px;padding:7px 2px 6px;border:2px solid transparent;border-radius:8px;background:none;box-shadow:none;color:var(--fg);font:800 11px/1 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase}
-#tabs button i{font-size:20px}
-#tabs button[aria-selected="true"]{background:var(--sun);color:#15130f;border-color:#15130f;box-shadow:2px 2px 0 #15130f}
-#tabs button:active{transform:none}
-#toast{background:var(--sun);color:#15130f;border:2.5px solid #15130f;border-radius:6px;box-shadow:3px 3px 0 #15130f;font-weight:800}
-.grp{padding:2px 14px 14px;margin-bottom:18px}
-.grp h2{font:400 22px/1 var(--fd);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:14px 0 4px}
-.st{padding:11px 0;border-top:2px dotted var(--bd)}.grp h2+.st{border-top:0}
-.st>span{display:block;font:800 12px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
-.st .row{display:flex;flex-wrap:nowrap;gap:6px}
-.st .row button{flex:1;min-height:44px;padding:8px 4px;font-size:12px;box-shadow:none;border-width:2px}
-.st .row button.sw{flex:none}
-.zone,.zone:active{box-shadow:none;transform:none}
-#rdh,#rdf{background:var(--card)}
-#rdh{border-bottom:3px solid var(--bd)}#rdf{border-top:3px solid var(--bd)}
-#rdh button,#rdf button{box-shadow:none;border-width:2px;min-height:44px}
-#rdh .t{color:var(--fg);font-weight:700}
-#lens{border:4px solid #15130f;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
-@media (hover:hover){.fold:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--sh)}button:hover,.btn:hover{border-color:var(--bd)}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-#ed{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55);overflow:auto}#ed[hidden]{display:none}#ed .card{width:100%;max-width:440px}
-.acts{display:flex;flex-direction:column;gap:8px;flex:none}.item .acts button{width:100%}
-.pbar{height:9px;background:var(--bg);border-top:2.5px solid var(--bd)}
-.pbar i{display:block;height:100%;background:var(--acc)}
-.navtop #tabs{position:sticky;top:env(safe-area-inset-top,0px);bottom:auto;z-index:25;border-top:0;border-bottom:3px solid var(--bd);padding:6px}
-.navtop .pane{padding-bottom:40px}
-/* ===== Fase 1: início estilo Netflix ===== */
-#tabs button{font-size:10px;min-width:0}#tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.secT{font:400 24px/1 var(--fd);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:22px 0 4px}
-.secS{font-size:12.5px;color:var(--mute);margin:0 0 8px}
-.rail{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.rcard{flex:0 0 132px;scroll-snap-align:start;background:var(--card);border:2.5px solid var(--bd);border-radius:4px;box-shadow:4px 4px 0 var(--sh);overflow:hidden;text-align:left;padding:0;min-height:0}
-.rcard img,.rcard .ph{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--line);border-bottom:2.5px solid var(--bd)}
-.rcard .ph{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,var(--sun) 0 12px,#fff3b0 12px 24px);font:400 30px var(--fd);color:#15130f}
-.rcard .ph::after{content:"HQ"}
-.rcard b{display:block;font:400 16px/1.05 var(--fd);letter-spacing:.04em;text-transform:uppercase;padding:8px 9px 2px;overflow-wrap:anywhere}
-.rcard small{display:block;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mute);padding:0 9px 9px}
-.hero{display:flex;gap:14px;background:var(--card);border:2.5px solid var(--bd);border-radius:8px;box-shadow:4px 4px 0 var(--sh);padding:14px;margin-bottom:6px}
-.hero img,.hero .ph{width:112px;aspect-ratio:2/3;object-fit:cover;border:2.5px solid var(--bd);border-radius:4px;flex:none;background:var(--line)}
-.hero .ph{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,var(--sun) 0 12px,#fff3b0 12px 24px);font:400 34px var(--fd);color:#15130f}
-.hero .ph::after{content:"HQ"}
-.hero .hm{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-.hero .hm b{font:400 26px/1 var(--fd);letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere}
-.hero .hm span{font-size:13px;color:var(--mute)}
-.hero .pbar{border:2px solid var(--bd);border-radius:99px;overflow:hidden}
-.shero{margin-bottom:14px}
-#nextUp{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;display:none;gap:12px;align-items:center;background:var(--card);border:2.5px solid var(--bd);border-radius:8px;box-shadow:4px 4px 0 var(--sh);padding:12px}
-#nextUp img{width:52px;aspect-ratio:2/3;object-fit:cover;border:2px solid var(--bd);border-radius:3px;flex:none}
-#nextUp .nm{flex:1;min-width:0}
-#nextUp .nm small{display:block;font:900 10.5px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
-#nextUp .nm b{display:block;font-size:14px;overflow-wrap:anywhere}
-#nextUp button{flex:none}
-/* ===== Fase 2: trilhas de leitura ===== */
-.trow{display:flex;gap:10px;align-items:center;background:var(--card);border:2.5px solid var(--bd);border-radius:8px;box-shadow:3px 3px 0 var(--sh);padding:10px;margin-bottom:10px}
-.trow img,.trow .ph{width:44px;height:64px;object-fit:cover;border:2px solid var(--bd);border-radius:3px;flex:none;background:var(--line)}
-.trow .ph{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,var(--sun) 0 12px,#fff3b0 12px 24px);font:400 16px var(--fd);color:#15130f}
-.trow .ph::after{content:"HQ"}
-.trow .tm{flex:1;min-width:0}.trow .tm b{display:block;font-size:14px;overflow-wrap:anywhere}
-.trow .tm span{font-size:12px;color:var(--mute)}
-.trow .ta{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:46%}
-.trow .ta button{min-height:40px;padding:8px 10px;font-size:11px;box-shadow:2px 2px 0 var(--sh)}
-.badge{display:inline-block;padding:2px 8px;border:2px solid #15130f;border-radius:999px;background:var(--sun);color:#15130f;font:900 10px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
-.badge.comp{background:var(--card);color:var(--mute);border-color:var(--mute)}
-.badge.done{background:var(--acc);color:#fff}
-.ghost{border-style:dashed;opacity:.75;background:transparent;box-shadow:none}
-.pick{width:100%;text-align:left}
-.pick[aria-pressed="true"]{background:var(--sun);color:#15130f}
-.newTrail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:196px;font:400 20px var(--fd);letter-spacing:.05em;text-transform:uppercase}
-.newTrail i{font:400 44px/1 var(--fd);font-style:normal;color:var(--acc)}
-.gapCard{margin-bottom:14px}
-.gapCard .badge{margin:0 6px 6px 0}
-/* ===== reorganização do layout ===== */
-#awn{position:relative}
-#awn .hbtn{position:absolute;top:12px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:19px;box-shadow:2px 2px 0 var(--sh)}
-#helpBtn{left:12px}#setBtn{right:12px}
-h1{font-size:25px}
-.secT{font-size:21px}
-#tabs button{font-size:12px}
-.hint{display:block;font-size:12.5px;color:var(--mute);margin:-4px 0 8px;line-height:1.4}
-#menu,#help{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
-#menu.on,#help.on{display:flex}
-.sheet{background:var(--card);border-top:3px solid var(--bd);border-radius:16px 16px 0 0;width:100%;max-width:560px;max-height:82vh;overflow:auto;padding:16px}
-.sheet h2{font:400 23px/1 var(--fd);letter-spacing:.05em;text-transform:uppercase;color:var(--acc);margin:0 0 6px}
-.sheet .mi{display:block;width:100%;text-align:left;margin-top:8px;box-shadow:none}
-.sheet .mi small{display:block;font:600 12px/1.35 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mute);margin-top:2px}
-.sheet .mi.danger{color:#c0392b}
-.sheet p{line-height:1.5;margin:8px 0}
-.sheet p b{color:var(--acc)}
-.item{cursor:pointer}
-.item .dots{flex:none;width:44px;height:44px;min-height:44px;padding:0;font-size:20px;box-shadow:none}
-.trow.tap{cursor:pointer}
-.libSearch{display:flex;gap:8px;margin-bottom:12px}
-.libSearch input{flex:1;min-width:0}
-.libSearch button{flex:none;width:48px;padding:0;font-size:20px}
-#libFlt{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
-#libFlt button{flex:none}
-</style>
-</head>
-<body>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: wss:; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Minhas HQs</title><!-- Minhas HQs: leitor pessoal de quadrinhos --><link rel="stylesheet" href="status-borders.css">
+<style>:root{--bg:#f6f6f8;--card:#fff;--fg:#1b1c22;--mute:#6a6c78;--line:#dedfe6;--acc:#3b4cca;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1014;--card:#181a20;--fg:#e7e8ee;--mute:#8b8e9b;--line:#272a33}}:root[data-theme="dark"]{--bg:#0f1014;--card:#181a20;--fg:#e7e8ee;--mute:#8b8e9b;--line:#272a33}*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px}body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:40}h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}.pane{display:none;max-width:720px;margin:0 auto;padding:18px 16px 96px}.pane.on{display:block}.sub{color:var(--mute);margin:0 0 16px;line-height:1.45}button,.btn{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;min-height:40px;display:inline-block}button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.p{background:var(--acc);border-color:var(--acc);color:#fff}button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc);font-weight:600}button:disabled{opacity:.35;cursor:default}.d{color:#c0392b}input[type=text],input[type=number],input[type=search]{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.drop{border:1.5px dashed var(--line);border-radius:14px;padding:26px 16px;text-align:center;background:var(--card)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.fold{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;padding:0;display:block;width:100%}.fold img,.fold .ph{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--line)}.fold b{display:block;padding:8px 10px 0;font-size:14px;line-height:1.25;overflow-wrap:anywhere}.fold span{display:block;padding:2px 10px 10px;font-size:12px;color:var(--mute)}.item{display:flex;gap:12px;align-items:center;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}.item img,.item .ph{width:44px;height:64px;object-fit:cover;border-radius:6px;background:var(--line);flex:none}.item .m{flex:1;min-width:0}.item .m b{display:block;font-size:14px;overflow-wrap:anywhere}.item .m span{font-size:12px;color:var(--mute)}.item button{padding:6px 10px;min-height:34px;font-size:13px}#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}#tabs button{flex:1;border:0;border-radius:0;background:none;padding:8px 2px 7px;font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}#tabs button i{font-style:normal;font-size:19px;line-height:1}#tabs button[aria-selected="true"]{color:var(--acc);font-weight:600}.sw{width:44px;height:44px;border-radius:50%;padding:0;min-height:0;border:2px solid var(--line)}.sw[aria-pressed="true"]{border-color:var(--fg)}#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;display:none;font-size:14px}#rd{display:none;position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px)}#rd.on{display:block}#rdh{position:sticky;top:0;z-index:4;display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line)}#rdh .t{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#stage{text-align:center;padding-bottom:84px}#stage img{display:block;margin:0 auto;max-width:100%;height:auto;user-select:none}#stage.h img{max-height:calc(100vh - 140px);width:auto}#rdf{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;gap:10px;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}#rdf input{flex:1;min-width:0;accent-color:var(--acc)}input[type=range]{height:36px;cursor:pointer}.zone{position:fixed;top:60px;bottom:64px;width:28%;z-index:1;background:none;border:0;border-radius:0}#zl{left:0}#zr{right:0}#rd{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#rdh .zb{flex:none;padding:6px 12px;min-height:36px}#zv{display:none;position:fixed;left:0;right:0;z-index:2;overflow:hidden;touch-action:none;background:var(--bg)}#zv.on{display:block}#zpic{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;will-change:transform}#zpic.a{transition:transform .2s ease}#cnt{font-size:13px;font-weight:700;color:var(--fg);white-space:nowrap}#prev,#next{flex:none;width:56px;height:48px;min-height:48px;padding:0;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}#zh{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;--s:1}#zh.a{transition:transform .2s ease}#zh i{position:absolute;box-sizing:border-box;border:calc(2.5px / var(--s)) solid var(--acc);border-radius:calc(8px / var(--s));background:rgba(59,76,202,.14);background:color-mix(in srgb,var(--acc) 14%,transparent)}#zh i.p{border-style:dashed;border-color:#e08a00;background:none}#zh.f i{opacity:.3}#zh.f i.c{opacity:1}#pic,#pic2,#zpic{filter:brightness(var(--br,1))}#spread{display:flex;justify-content:center;align-items:flex-start}#spread img{min-width:0;width:100%}#spread img[hidden]{display:none}#spread.rtl{flex-direction:row-reverse}#spread.duo{height:calc(100vh - 128px);height:calc(100dvh - 128px)}#spread.duo img{width:auto;max-width:50%;height:100%;object-fit:contain;margin:0;flex:none}#spread.solo img{width:auto;max-width:100%;height:calc(100vh - 128px);height:calc(100dvh - 128px);object-fit:contain;margin:0 auto}#lens{display:none;position:fixed;z-index:60;width:160px;height:160px;border-radius:50%;border:3px solid var(--acc);box-shadow:0 4px 18px rgba(0,0,0,.45);background-color:#fff;background-repeat:no-repeat;pointer-events:none}#zb{position:absolute;inset:0;display:none;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:rgba(0,0,0,.25);transition:opacity .15s}@font-face{font-family:"Bangers";src:local("Bangers"),url("bangers.woff2")}:root{--bg:#f1e8cf;--card:#fffcf2;--fg:#15130f;--mute:#5d5646;--line:#15130f;--bd:#15130f;--sh:#15130f;--dot:rgba(21,19,15,.10);--sun:#ffd23f;--fd:"Bangers","Impact","Arial Narrow",system-ui,sans-serif}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16130e;--card:#241f17;--fg:#f3ebd6;--mute:#aaa089;--line:#f3ebd6;--bd:#f3ebd6;--sh:#000;--dot:rgba(243,235,214,.06)}}:root[data-theme="dark"]{--bg:#16130e;--card:#241f17;--fg:#f3ebd6;--mute:#aaa089;--line:#f3ebd6;--bd:#f3ebd6;--sh:#000;--dot:rgba(243,235,214,.06)}body{background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.3px,transparent 1.5px);background-size:9px 9px;-webkit-tap-highlight-color:transparent}::selection{background:var(--sun);color:#15130f}:focus-visible{outline:3px solid var(--acc)!important;outline-offset:2px}#awn{padding:14px 16px 10px;text-align:center;background:var(--bg);border-bottom:4px double var(--bd)}#awn b{display:block;font:400 clamp(34px,9vw,54px)/.95 var(--fd);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);text-shadow:3px 3px 0 var(--bd)}#awn small{display:block;margin-top:8px;font:800 10.5px/1 system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--fg)}.pane{padding:18px 16px 108px}h1{display:flex;align-items:center;gap:12px;font:400 30px/1 var(--fd);letter-spacing:.05em;text-transform:uppercase;color:var(--fg);margin:4px 0 8px}h1::after{content:"";flex:1;height:7px;border-top:3px solid var(--bd);border-bottom:1px solid var(--bd)}.sub{font-size:14px;color:var(--mute)}button,.btn{border:2.5px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg);font:800 12.5px/1.1 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;min-height:48px;padding:12px 16px;box-shadow:3px 3px 0 var(--sh);transition:transform .08s,box-shadow .08s}button:active,.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}.p{background:var(--acc);border-color:var(--bd);color:#fff}button[aria-pressed="true"]:not(.sw){background:var(--sun);border-color:var(--bd);color:#15130f}.d{color:#c0392b}.sw{box-shadow:2px 2px 0 var(--sh)}.sw[aria-pressed="true"]{outline:3px solid var(--fg);outline-offset:2px}input[type=text],input[type=number],input[type=search],input[type=password],textarea{font:inherit;font-size:16px;padding:13px 12px;background:var(--card);color:var(--fg);border:2.5px solid var(--bd)!important;border-radius:6px!important}label.f{font:800 12px/1 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--fg);margin:14px 0 6px}.card,.item,.drop,.grp{background:var(--card);border:2.5px solid var(--bd);border-radius:8px;box-shadow:4px 4px 0 var(--sh)}.drop{border-style:dashed;background-image:radial-gradient(var(--dot) 1.3px,transparent 1.5px);background-size:9px 9px}.grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:20px 14px}.fold{position:relative;border:2.5px solid var(--bd);border-radius:4px;box-shadow:4px 4px 0 var(--sh);background:var(--card);overflow:hidden;transition:transform .12s,box-shadow .12s}.fold:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sh)}.fold img,.fold .ph{aspect-ratio:2/3;object-fit:cover;border-bottom:2.5px solid var(--bd)}.fold .ph,.item .ph{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,var(--sun) 0 12px,#fff3b0 12px 24px);font:400 30px var(--fd);color:#15130f}.fold .ph::after,.item .ph::after{content:"HQ"}.item .ph{font-size:16px}.fold b{font:400 18px/1.05 var(--fd);letter-spacing:.04em;text-transform:uppercase;padding:9px 10px 11px}.fold span{position:absolute;top:8px;left:8px;padding:3px 8px;background:var(--sun);color:#15130f;border:2px solid #15130f;border-radius:999px;font:900 10.5px/1.1 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:2px 2px 0 #15130f}.item{gap:12px;padding:12px;margin-bottom:12px}.item img,.item .ph{border:2px solid var(--bd);border-radius:3px}.item b{font-weight:800;font-size:14px}.item .m span{font-size:12px;color:var(--mute)}.item button{min-height:44px;padding:8px 12px;font-size:12px}#tabs{gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:3px solid var(--bd)}#tabs button{min-height:52px;padding:7px 2px 6px;border:2px solid transparent;border-radius:8px;background:none;box-shadow:none;color:var(--fg);font:800 11px/1 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase}#tabs button i{font-size:20px}#tabs button[aria-selected="true"]{background:var(--sun);color:#15130f;border-color:#15130f;box-shadow:2px 2px 0 #15130f}#tabs button:active{transform:none}#toast{background:var(--sun);color:#15130f;border:2.5px solid #15130f;border-radius:6px;box-shadow:3px 3px 0 #15130f;font-weight:800}.grp{padding:2px 14px 14px;margin-bottom:18px}.grp h2{font:400 22px/1 var(--fd);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:14px 0 4px}.st{padding:11px 0;border-top:2px dotted var(--bd)}.grp h2+.st{border-top:0}.st>span{display:block;font:800 12px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}.st .row{display:flex;flex-wrap:nowrap;gap:6px}.st .row button{flex:1;min-height:44px;padding:8px 4px;font-size:12px;box-shadow:none;border-width:2px}.st .row button.sw{flex:none}.zone,.zone:active{box-shadow:none;transform:none}#rdh,#rdf{background:var(--card)}#rdh{border-bottom:3px solid var(--bd)}#rdf{border-top:3px solid var(--bd)}#rdh button,#rdf button{box-shadow:none;border-width:2px;min-height:44px}#rdh .t{color:var(--fg);font-weight:700}#lens{border:4px solid #15130f;box-shadow:4px 4px 0 rgba(0,0,0,.5)}@media (hover:hover){.fold:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--sh)}button:hover,.btn:hover{border-color:var(--bd)}}@media (prefers-reduced-motion:reduce){*{transition:none!important}}#ed{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55);overflow:auto}#ed[hidden]{display:none}#ed .card{width:100%;max-width:440px}.acts{display:flex;flex-direction:column;gap:8px;flex:none}.item .acts button{width:100%}.pbar{height:9px;background:var(--bg);border-top:2.5px solid var(--bd)}.pbar i{display:block;height:100%;background:var(--acc)}.navtop #tabs{position:sticky;top:env(safe-area-inset-top,0px);bottom:auto;z-index:25;border-top:0;border-bottom:3px solid var(--bd);padding:6px}.navtop .pane{padding-bottom:40px}#tabs button{font-size:10px;min-width:0}#tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.secT{font:400 24px/1 var(--fd);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:22px 0 4px}.secS{font-size:12.5px;color:var(--mute);margin:0 0 8px}.rail{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.rcard{flex:0 0 132px;scroll-snap-align:start;background:var(--card);border:2.5px solid var(--bd);border-radius:4px;box-shadow:4px 4px 0 var(--sh);overflow:hidden;text-align:left;padding:0;min-height:0}.rcard img,.rcard .ph{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--line);border-bottom:2.5px solid var(--bd)}.rcard .ph{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,var(--sun) 0 12px,#fff3b0 12px 24px);font:400 30px var(--fd);color:#15130f}.rcard .ph::after{content:"HQ"}.rcard b{display:block;font:400 16px/1.05 var(--fd);letter-spacing:.04em;text-transform:uppercase;padding:8px 9px 2px;overflow-wrap:anywhere}.rcard small{display:block;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mute);padding:0 9px 9px}.hero{display:flex;gap:14px;background:var(--card);border:2.5px solid var(--bd);border-radius:8px;box-shadow:4px 4px 0 var(--sh);padding:14px;margin-bottom:6px}.hero img,.hero .ph{width:112px;aspect-ratio:2/3;object-fit:cover;border:2.5px solid var(--bd);border-radius:4px;flex:none;background:var(--line)}.hero .ph{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,var(--sun) 0 12px,#fff3b0 12px 24px);font:400 34px var(--fd);color:#15130f}.hero .ph::after{content:"HQ"}.hero .hm{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.hero .hm b{font:400 26px/1 var(--fd);letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere}.hero .hm span{font-size:13px;color:var(--mute)}.hero .pbar{border:2px solid var(--bd);border-radius:99px;overflow:hidden}.shero{margin-bottom:14px}#nextUp{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;display:none;gap:12px;align-items:center;background:var(--card);border:2.5px solid var(--bd);border-radius:8px;box-shadow:4px 4px 0 var(--sh);padding:12px}#nextUp img{width:52px;aspect-ratio:2/3;object-fit:cover;border:2px solid var(--bd);border-radius:3px;flex:none}#nextUp .nm{flex:1;min-width:0}#nextUp .nm small{display:block;font:900 10.5px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}#nextUp .nm b{display:block;font-size:14px;overflow-wrap:anywhere}#nextUp button{flex:none}.trow{display:flex;gap:10px;align-items:center;background:var(--card);border:2.5px solid var(--bd);border-radius:8px;box-shadow:3px 3px 0 var(--sh);padding:10px;margin-bottom:10px}.trow img,.trow .ph{width:44px;height:64px;object-fit:cover;border:2px solid var(--bd);border-radius:3px;flex:none;background:var(--line)}.trow .ph{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,var(--sun) 0 12px,#fff3b0 12px 24px);font:400 16px var(--fd);color:#15130f}.trow .ph::after{content:"HQ"}.trow .tm{flex:1;min-width:0}.trow .tm b{display:block;font-size:14px;overflow-wrap:anywhere}.trow .tm span{font-size:12px;color:var(--mute)}.trow .ta{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:46%}.trow .ta button{min-height:40px;padding:8px 10px;font-size:11px;box-shadow:2px 2px 0 var(--sh)}.badge{display:inline-block;padding:2px 8px;border:2px solid #15130f;border-radius:999px;background:var(--sun);color:#15130f;font:900 10px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}.badge.comp{background:var(--card);color:var(--mute);border-color:var(--mute)}.badge.done{background:var(--acc);color:#fff}.ghost{border-style:dashed;opacity:.75;background:transparent;box-shadow:none}.pick{width:100%;text-align:left}.pick[aria-pressed="true"]{background:var(--sun);color:#15130f}.newTrail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:196px;font:400 20px var(--fd);letter-spacing:.05em;text-transform:uppercase}.newTrail i{font:400 44px/1 var(--fd);font-style:normal;color:var(--acc)}.gapCard{margin-bottom:14px}.gapCard .badge{margin:0 6px 6px 0}#awn{position:relative}#awn .hbtn{position:absolute;top:12px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:19px;box-shadow:2px 2px 0 var(--sh)}#helpBtn{left:12px}#setBtn{right:12px}h1{font-size:25px}.secT{font-size:21px}#tabs button{font-size:12px}.hint{display:block;font-size:12.5px;color:var(--mute);margin:-4px 0 8px;line-height:1.4}#menu,#help{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}#menu.on,#help.on{display:flex}.sheet{background:var(--card);border-top:3px solid var(--bd);border-radius:16px 16px 0 0;width:100%;max-width:560px;max-height:82vh;overflow:auto;padding:16px}.sheet h2{font:400 23px/1 var(--fd);letter-spacing:.05em;text-transform:uppercase;color:var(--acc);margin:0 0 6px}.sheet .mi{display:block;width:100%;text-align:left;margin-top:8px;box-shadow:none}.sheet .mi small{display:block;font:600 12px/1.35 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mute);margin-top:2px}.sheet .mi.danger{color:#c0392b}.sheet p{line-height:1.5;margin:8px 0}.sheet p b{color:var(--acc)}.item{cursor:pointer}.item .dots{flex:none;width:44px;height:44px;min-height:44px;padding:0;font-size:20px;box-shadow:none}.trow.tap{cursor:pointer}.libSearch{display:flex;gap:8px;margin-bottom:12px}.libSearch input{flex:1;min-width:0}.libSearch button{flex:none;width:48px;padding:0;font-size:20px}#libFlt{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#libFlt button{flex:none}:root{--bg:#f6ead2;--card:#fffaf0;--fg:#191410;--mute:#6b5f4c;--line:#191410;--bd:#191410;--sh:#191410;--dot:rgba(25,20,16,.055);--sun:#ffd23f;--ink:#191410;--paper:#fffaf0}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101827;--card:#1a2438;--fg:#f3ead2;--mute:#a9b2c4;--line:#f3ead2;--bd:#f3ead2;--sh:#000;--dot:rgba(243,234,210,.05);--ink:#f3ead2;--paper:#1a2438}}:root[data-theme="dark"]{--bg:#101827;--card:#1a2438;--fg:#f3ead2;--mute:#a9b2c4;--line:#f3ead2;--bd:#f3ead2;--sh:#000;--dot:rgba(243,234,210,.05);--ink:#f3ead2;--paper:#1a2438}body{background-size:18px 18px;font-size:15px;line-height:1.45}#awn{display:flex;align-items:center;gap:10px;padding:12px 16px 10px;text-align:center}#awn .logo{flex:1;min-width:0}#awn b{font-size:clamp(30px,8vw,44px);text-shadow:2.5px 2.5px 0 var(--bd)}#awn small{margin-top:5px;font-size:9.5px;letter-spacing:.26em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#awn .hbtn{position:static;width:40px;height:40px;min-height:40px;flex:none;box-shadow:2px 2px 0 var(--sh);font-size:17px}#tabs{gap:0;padding:0 0 env(safe-area-inset-bottom,0px);background:var(--card);border-top:3px solid var(--bd)}.navtop #tabs{padding:0;border-bottom:3px solid var(--bd)}#tabs button{min-height:56px;border:0;border-right:2px solid var(--bd);border-radius:0;box-shadow:none;color:var(--mute);font-size:11px;gap:3px;padding:8px 2px 7px}#tabs button:last-child{border-right:0}#tabs button i{font-size:18px}#tabs button[aria-selected="true"]{background:var(--ink);color:var(--sun);border-color:var(--bd);box-shadow:none}.pane{padding:20px 16px 104px}h1{font-size:24px;margin:0 0 6px}h1::after{height:5px;border-top:2.5px solid var(--bd)}.sub{margin:0 0 20px;font-size:14px}.secT{display:inline-block;background:var(--sun);color:#191410;border:2.5px solid #191410;padding:4px 10px 5px;font-size:19px;box-shadow:3px 3px 0 var(--sh);transform:rotate(-.6deg);margin:26px 0 6px}.secS{margin:0 0 10px}button,.btn{border-width:2.5px;border-radius:8px;min-height:46px;box-shadow:2.5px 2.5px 0 var(--sh)}.p{color:#fff}.quiet{background:none;border:0;box-shadow:none;min-height:36px;padding:6px 4px;color:var(--mute);font:600 13px system-ui,sans-serif;letter-spacing:0;text-transform:none;text-decoration:underline;align-self:flex-start}.hero{gap:16px;padding:16px;border-radius:12px;box-shadow:5px 5px 0 var(--sh);margin-bottom:8px;align-items:stretch}.hero img,.hero .ph{width:118px;object-fit:contain;background:#111;border-radius:4px;box-shadow:3px 3px 0 var(--sh)}.hero .hm{gap:8px;justify-content:center}.hero .hm>span:first-child{align-self:flex-start;background:var(--paper);color:var(--fg);border:2.5px solid var(--bd);border-radius:14px;padding:5px 11px;font-weight:800;font-size:12.5px;position:relative}.hero .hm>span:first-child::after{content:"";position:absolute;left:-7px;bottom:8px;width:10px;height:10px;background:var(--paper);border-left:2.5px solid var(--bd);border-bottom:2.5px solid var(--bd);transform:rotate(45deg)}.hero .hm b{font:900 21px/1.12 system-ui,sans-serif;letter-spacing:-.01em;text-transform:none}.hero .hm span{font-size:13px}.hero .pbar{height:10px;border:2px solid var(--bd);background:var(--paper)}.hero .p{min-height:50px;font-size:13.5px}.rail{gap:14px;padding:6px 2px 18px;border-bottom:6px solid var(--bd);margin-bottom:6px}.rcard{flex-basis:124px;border-radius:6px;box-shadow:3px 3px 0 var(--sh)}.rcard img,.rcard .ph{object-fit:contain;background:#111}.rcard b{font:800 13.5px/1.2 system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:9px 10px 2px}.rcard small{padding:0 10px 10px}.rcard.newTrail{border-style:dashed;box-shadow:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:210px;color:var(--mute)}.rcard.newTrail i{font:400 40px/1 var(--fd);color:var(--acc)}.rcard.newTrail span{font:800 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}.grid{gap:18px 14px}.fold{border-radius:6px;box-shadow:3px 3px 0 var(--sh)}.fold img,.fold .ph{object-fit:contain;background:#111}.fold b{font:800 14px/1.25 system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:9px 10px 3px}.fold .pbar{border-top:2px solid var(--bd)}.item,.trow{border-radius:10px;box-shadow:3px 3px 0 var(--sh);margin-bottom:10px}.item img,.item .ph,.trow img,.trow .ph{object-fit:contain;background:#111}.item .m b,.trow .tm b{font-size:14.5px}.card,.grp{border-radius:12px;box-shadow:4px 4px 0 var(--sh)}.grp{margin-bottom:20px}.grp h2{font-size:20px}.drop{border-radius:12px;padding:28px 18px}.sheet{border-radius:18px 18px 0 0;border-top-width:3px;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px))}.sheet h2{font-size:21px}.badge{box-shadow:1.5px 1.5px 0 #191410}#toast{border:2.5px solid var(--bd);box-shadow:3px 3px 0 var(--sh);border-radius:10px;font-weight:700}</style>
+</head><body>
 <script>window.addEventListener('error',function(e){try{var d=document.getElementById('errb');if(!d){d=document.createElement('div');d.id='errb';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;background:#b3261e;color:#fff;font:12px/1.35 system-ui,sans-serif;padding:6px 10px;white-space:pre-wrap';d.onclick=function(){d.remove()};document.body.appendChild(d)}d.textContent='Erro: '+(e.message||e.error)+' (linha '+(e.lineno||'?')+'). Toque para fechar.'}catch(x){}});</script>
-<header id="awn"><button class="hbtn" id="helpBtn" aria-label="Ajuda: o que cada coisa significa">?</button><b>Minhas HQs</b><small>Banca de quadrinhos · coleção pessoal</small><button class="hbtn" id="setBtn" aria-label="Configurações">⚙</button></header>
-
-<section class="pane on" id="p-home">
-  <h1>Início</h1>
-  <p class="sub">Sua banca pessoal: continue de onde parou.</p>
-  <div id="homeBody"></div>
-</section>
-
-<section class="pane" id="p-add">
-  <h1>Adicionar</h1>
-  <p class="sub">Tudo que entra fica guardado neste aparelho, dentro do aplicativo. Escolha o caminho:</p>
-  <h2 class="secT">Um arquivo</h2>
-  <p class="secS">Você confere título, volume, capítulo e capa antes de salvar. Aceita CBR, CBZ ou ZIP com quadrinhos dentro.</p>
-  <div class="drop"><span class="btn p" style="position:relative;overflow:hidden">Escolher arquivo<input type="file" id="fileCad" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer"></span><p class="sub" style="margin:12px 0 0" id="cadSt">Nenhum arquivo escolhido.</p></div>
-  <div class="card" id="cadForm" style="display:none;margin-top:14px">
-    <div class="row"><img id="cadCover" alt="" style="width:64px;height:92px;object-fit:cover;border-radius:8px"><div class="sub" style="margin:0" id="cadInfo"></div></div>
-    <label class="f" for="fT">Nome da HQ</label><input type="text" id="fT">
-    <div class="g2"><div><label class="f" for="fV">Volume</label><input type="number" id="fV" min="0"></div><div><label class="f" for="fC">Capítulo</label><input type="text" id="fC" inputmode="decimal"></div></div>
-    <label class="f" for="fA">Autor ou editora</label><input type="text" id="fA">
-    <div class="row" style="margin-top:16px"><button class="p" id="cadSave">Salvar na biblioteca</button><button id="cadCancel">Cancelar</button></div>
-  </div>
-  <h2 class="secT">Vários arquivos</h2>
-  <p class="secS">Entram direto na biblioteca, com título, volume e capítulo reconhecidos pelo nome do arquivo. No seletor do celular também aparece o seu Google Drive.</p>
-  <div class="drop"><span class="btn p" style="position:relative;overflow:hidden">Importar do Drive ou do aparelho<input type="file" id="fileDrv" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer"></span><p class="sub" style="margin:12px 0 0" id="drvSt"></p></div>
-  <div class="card" style="margin-top:14px"><b>Por link</b><p class="sub" style="margin:6px 0 10px">Cole links diretos de arquivos CBZ, CBR ou ZIP com quadrinhos dentro, um por linha. Links do Google Drive e do Telegram (t.me) também funcionam.</p><textarea id="lnk" rows="3" placeholder="https://…/exemplo.cbz" style="font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)"></textarea><div class="row" style="margin-top:10px"><button class="p" id="lnkGo">Baixar e importar</button></div><p class="sub" style="margin:10px 0 0" id="lnkSt"></p></div>
-  <div class="card" style="margin-top:14px"><b>Telegram</b><p class="sub" style="margin:6px 0 10px" id="tgSt"></p>
-    <div id="tgC" style="display:none"><label class="f" for="tgId" style="margin-top:0">api_id</label><input type="text" id="tgId" inputmode="numeric" autocomplete="off"><label class="f" for="tgHash">api_hash</label><input type="text" id="tgHash" autocomplete="off"><p class="sub" style="margin:8px 0 0">Crie os dois em my.telegram.org, em “API development tools”.</p><div class="row" style="margin-top:10px"><button class="p" id="tgCs">Salvar</button></div></div>
-    <div id="tgP" style="display:none"><label class="f" for="tgPh" style="margin-top:0">Telefone com código do país</label><input type="text" id="tgPh" inputmode="tel" placeholder="+55…" autocomplete="off"><div class="row" style="margin-top:10px"><button class="p" id="tgPs">Enviar código</button></div></div>
-    <div id="tgK" style="display:none"><label class="f" for="tgCd" style="margin-top:0">Código recebido no Telegram</label><input type="text" id="tgCd" inputmode="numeric" autocomplete="one-time-code"><div class="row" style="margin-top:10px"><button class="p" id="tgKs">Entrar</button></div></div>
-    <div id="tgW" style="display:none"><label class="f" for="tgPw" style="margin-top:0">Senha da verificação em duas etapas</label><input type="password" id="tgPw" autocomplete="off"><div class="row" style="margin-top:10px"><button class="p" id="tgWs">Confirmar</button></div></div>
-    <div id="tgL" style="display:none"><p class="sub" style="margin:0 0 10px">Cole links t.me na caixa “Importar por link” acima. Os arquivos são baixados um por vez.</p><label class="f" for="tgQ" style="margin-top:0">Buscar nos meus grupos</label><div class="row"><input type="search" id="tgQ" placeholder="Ex.: Cavaleiro da Lua HQ" style="flex:1;min-width:0"><button class="p" id="tgQs">Buscar</button></div><p class="sub" id="tgQi" style="margin:8px 0"></p><div id="tgQr" style="margin-bottom:12px"></div><button id="tgOut">Sair da conta</button></div>
-    <p class="sub" id="tgEr" style="color:#c0392b;margin:10px 0 0"></p></div>
-</section>
-
-<section class="pane" id="p-lib">
-  <h1>Biblioteca</h1>
-  <p class="sub" id="libSub">Suas séries. Toque numa capa para ver as edições.</p>
-  <div class="libSearch"><input type="search" id="q" placeholder="Buscar título, autor, volume ou capítulo" aria-label="Buscar na biblioteca"><button id="libMenu" aria-label="Opções da biblioteca">⋯</button></div>
-  <div id="res" style="display:none;margin-bottom:14px"></div>
-  <div class="row" style="margin-bottom:14px" id="libFlt" role="group" aria-label="Filtrar por status de leitura"><button data-f="todos" aria-pressed="true">Todos</button><button data-f="lendo" aria-pressed="false">Lendo</button><button data-f="lido" aria-pressed="false">Lidos</button><button data-f="pausado" aria-pressed="false">Pausados</button><button data-f="desistido" aria-pressed="false">Desistidos</button></div>
-  <div id="libBody"></div>
-</section>
-
-<section class="pane" id="p-set">
-  <h1>Configurações</h1>
-  <p class="sub">Ajustes do aplicativo. Nada aqui apaga suas HQs, exceto o botão no fim da tela.</p>
-  <div class="grp"><h2>Aparência</h2>
-    <div class="st"><span>Tema</span><small class="hint">Claro, escuro ou seguindo o aparelho.</small><div class="row" id="sTheme"></div></div>
-    <div class="st"><span>Barra de abas</span><small class="hint">Onde ficam Início, Biblioteca e Adicionar: embaixo ou em cima.</small><div class="row" id="sNav"></div></div>
-    <div class="st"><span>Cor de destaque</span><small class="hint">A cor dos botões principais e dos títulos.</small><div class="row" id="sAcc"></div></div>
-    <div class="st"><span>Brilho da página</span><small class="hint">Escurece só a página da HQ, sem mexer no brilho do celular.</small><div class="row" id="sBr"></div></div></div>
-  <div class="grp"><h2>Leitura</h2>
-    <div class="st"><span>Ajuste da página</span><small class="hint">Largura: a página ocupa a largura da tela e você rola. Página inteira: a página toda cabe na tela, menor.</small><div class="row" id="sFit"></div></div>
-    <div class="st"><span>Direção de leitura</span><small class="hint">Ocidental lê da esquerda para a direita; Mangá inverte toques, setas e página dupla.</small><div class="row" id="sRtl"></div></div>
-    <div class="st"><span>Passar página arrastando</span><small class="hint">Arrastar o dedo na tela vira a página, na horizontal ou na vertical.</small><div class="row" id="sSw"></div></div>
-    <div class="st"><span>Efeito de virar página</span><small class="hint">Animação de folha virando ao trocar de página.</small><div class="row" id="sCurl"></div></div></div>
-  <div class="grp"><h2>Quadros</h2>
-    <div class="st"><span>Sensibilidade</span><small class="hint">Quantos quadros a leitura guiada tenta reconhecer em cada página.</small><div class="row" id="sGs"></div></div>
-    <div class="st"><span>Borrar fora do foco</span><small class="hint">Na leitura guiada, desfoca o resto da página ao redor do quadro atual.</small><div class="row" id="sBl"></div></div></div>
-  <div class="grp"><h2>Backup</h2><p class="sub" id="bkInfo" style="margin:4px 0 10px"></p>
-    <div class="st"><span>Backup automático</span><small class="hint">Copia biblioteca e progresso para a pasta Documentos/MinhasHQs sempre que algo muda.</small><div class="row" id="sAbk"></div></div>
-    <div class="row"><button class="p" id="bkGo">Salvar backup agora</button><span class="btn" style="position:relative;overflow:hidden">Restaurar<input type="file" id="fileRst" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer"></span></div>
-    <p class="sub" id="bkSt" style="margin:10px 0 0"></p></div>
-  <div class="grp"><h2>Armazenamento</h2><p class="sub" id="stInfo" style="margin:4px 0 10px"></p><button class="d" id="wipe">Apagar toda a biblioteca</button><button id="wipeNo" style="display:none;margin-left:8px">Cancelar</button></div>
-</section>
-
-<nav id="tabs" role="tablist"></nav>
-<div id="ed" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="edH"><h1 id="edH" style="margin-top:0">Editar</h1>
-<div id="eTW"><label class="f" for="eT" style="margin-top:0">Nome da HQ</label><input type="text" id="eT"></div>
-<div class="g2" id="eVC"><div><label class="f" for="eV">Volume</label><input type="number" id="eV" min="0"></div><div><label class="f" for="eC">Capítulo</label><input type="text" id="eC" inputmode="decimal"></div></div>
-<label class="f" for="eA">Autor ou editora</label><input type="text" id="eA">
-<div class="row" style="margin-top:16px"><button class="p" id="eSave">Salvar alterações</button><button id="eCancel">Cancelar</button></div></div></div>
-<div id="menu" role="dialog" aria-modal="true"><div class="sheet"><h2 id="menuT"></h2><div id="menuB"></div><button class="mi" id="menuX" style="width:100%;text-align:left;margin-top:14px">Fechar</button></div></div>
-<div id="help" role="dialog" aria-modal="true" aria-label="Ajuda"><div class="sheet">
-<h2>O que cada coisa significa</h2>
-<p><b>Início</b> — continue de onde parou e veja suas trilhas.</p>
-<p><b>Biblioteca</b> — todas as suas séries. A busca fica no topo dela; os filtros mostram só quem está lendo, lido, pausado ou desistido.</p>
-<p><b>Adicionar</b> — colocar HQs novas: um arquivo conferindo os dados, vários de uma vez, ou por link/Telegram.</p>
-<p><b>Trilha</b> — uma ordem de leitura que você monta, misturando séries. Ao terminar uma edição, a próxima é a seguinte da trilha.</p>
-<p><b>Essencial × Complementar</b> — numa trilha, essencial é o que a história exige; complementar é tie-in opcional. Com “Só essenciais” ligado, o avanço pula os complementares.</p>
-<p><b>Lacuna</b> — edição que falta entre as que você tem, ex.: tem o Cap. 149 e o 151, falta o 150.</p>
-<p><b>Status</b> — lendo, lido, pausado ou desistido. Abrir uma HQ marca “lendo”; chegar na última página marca “lido”.</p>
-<p><b>Quadros (leitura guiada)</b> — o app reconhece os quadros da página e amplia um de cada vez. O botão ↻ tenta reconhecer de novo, com outra sensibilidade.</p>
-<p><b>Página dupla</b> — com o celular deitado, duas páginas lado a lado, como uma revista aberta. A capa fica sozinha.</p>
-<p><b>Backup</b> — cópia das HQs, do progresso, dos status e das trilhas na pasta Documentos/MinhasHQs, que sobrevive se o app for desinstalado.</p>
-<button class="p" id="helpX" style="width:100%;margin-top:10px">Entendi</button>
-</div></div>
-<div id="toast" role="status"></div>
-<div id="lens"></div>
-
-<div id="rd">
-  <div id="rdh"><button id="rdx">Fechar</button><div class="t" id="rdt"></div><button class="zb" id="zbtn" aria-label="Zoom">🔍 Zoom</button><button class="zb" id="gbtn" aria-label="Leitura guiada por quadros">🎯 Quadros</button><button class="zb" id="gRe" aria-label="Reanalisar quadros com outra sensibilidade" title="Reanalisar quadros" style="display:none">↻</button></div>
-  <div id="zv"><img id="zpic" alt="" draggable="false"><div id="zh"></div><div id="zb"></div></div>
-  <main id="stage"><div id="msg" class="sub" style="padding:40px 20px"></div><div id="spread"><img id="pic" alt="" hidden><img id="pic2" alt="" hidden></div></main>
-  <button class="zone" id="zl" aria-label="Página anterior"></button><button class="zone" id="zr" aria-label="Próxima página"></button>
-  <div id="nextUp" role="dialog" aria-label="Próxima edição"><img id="nuCover" alt=""><div class="nm"><small id="nuKind">Próxima edição</small><b id="nuTitle"></b></div><button class="p" id="nuGo">Ler agora</button><button id="nuNo">Cancelar</button></div>
-  <div id="rdf"><button id="prev" aria-label="Página anterior">←</button><input type="range" id="sl" min="1" value="1" aria-label="Página"><span class="sub" style="margin:0;min-width:58px;text-align:center" id="cnt"></span><button id="next" aria-label="Próxima página">→</button></div>
-</div>
-
-<script src="jszip.min.js"></script>
+<header id="awn"><button class="hbtn" id="helpBtn" aria-label="Ajuda: o que cada coisa significa">?</button><div class="logo"><b>Minhas HQs</b><small>Banca de quadrinhos · coleção pessoal</small></div><button class="hbtn" id="setBtn" aria-label="Configurações">⚙</button></header><section class="pane on" id="p-home"><h1>Início</h1><p class="sub">Sua banca pessoal: continue de onde parou.</p><div id="homeBody"></div></section><section class="pane" id="p-add"><h1>Adicionar</h1><p class="sub">Tudo que entra fica guardado neste aparelho, dentro do aplicativo. Escolha o caminho:</p><h2 class="secT">Um arquivo</h2><p class="secS">Você confere título, volume, capítulo e capa antes de salvar. Aceita CBR, CBZ ou ZIP com quadrinhos dentro.</p><div class="drop"><span class="btn p" style="position:relative;overflow:hidden">Escolher arquivo<input type="file" id="fileCad" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer"></span><p class="sub" style="margin:12px 0 0" id="cadSt">Nenhum arquivo escolhido.</p></div><div class="card" id="cadForm" style="display:none;margin-top:14px"><div class="row"><img id="cadCover" alt="" style="width:64px;height:92px;object-fit:cover;border-radius:8px"><div class="sub" style="margin:0" id="cadInfo"></div></div><label class="f" for="fT">Nome da HQ</label><input type="text" id="fT"><div class="g2"><div><label class="f" for="fV">Volume</label><input type="number" id="fV" min="0"></div><div><label class="f" for="fC">Capítulo</label><input type="text" id="fC" inputmode="decimal"></div></div><label class="f" for="fA">Autor ou editora</label><input type="text" id="fA"><div class="row" style="margin-top:16px"><button class="p" id="cadSave">Salvar na biblioteca</button><button id="cadCancel">Cancelar</button></div></div><h2 class="secT">Vários arquivos</h2><p class="secS">Entram direto na biblioteca, com título, volume e capítulo reconhecidos pelo nome do arquivo. No seletor do celular também aparece o seu Google Drive.</p><div class="drop"><span class="btn p" style="position:relative;overflow:hidden">Importar do Drive ou do aparelho<input type="file" id="fileDrv" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer"></span><p class="sub" style="margin:12px 0 0" id="drvSt"></p></div><div class="card" style="margin-top:14px"><b>Por link</b><p class="sub" style="margin:6px 0 10px">Cole links diretos de arquivos CBZ, CBR ou ZIP com quadrinhos dentro, um por linha. Links do Google Drive e do Telegram (t.me) também funcionam.</p><textarea id="lnk" rows="3" placeholder="https://…/exemplo.cbz" style="font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)"></textarea><div class="row" style="margin-top:10px"><button class="p" id="lnkGo">Baixar e importar</button></div><p class="sub" style="margin:10px 0 0" id="lnkSt"></p></div><div class="card" style="margin-top:14px"><b>Telegram</b><p class="sub" style="margin:6px 0 10px" id="tgSt"></p><div id="tgC" style="display:none"><label class="f" for="tgId" style="margin-top:0">api_id</label><input type="text" id="tgId" inputmode="numeric" autocomplete="off"><label class="f" for="tgHash">api_hash</label><input type="text" id="tgHash" autocomplete="off"><p class="sub" style="margin:8px 0 0">Crie os dois em my.telegram.org, em “API development tools”.</p><div class="row" style="margin-top:10px"><button class="p" id="tgCs">Salvar</button></div></div><div id="tgP" style="display:none"><label class="f" for="tgPh" style="margin-top:0">Telefone com código do país</label><input type="text" id="tgPh" inputmode="tel" placeholder="+55…" autocomplete="off"><div class="row" style="margin-top:10px"><button class="p" id="tgPs">Enviar código</button></div></div><div id="tgK" style="display:none"><label class="f" for="tgCd" style="margin-top:0">Código recebido no Telegram</label><input type="text" id="tgCd" inputmode="numeric" autocomplete="one-time-code"><div class="row" style="margin-top:10px"><button class="p" id="tgKs">Entrar</button></div></div><div id="tgW" style="display:none"><label class="f" for="tgPw" style="margin-top:0">Senha da verificação em duas etapas</label><input type="password" id="tgPw" autocomplete="off"><div class="row" style="margin-top:10px"><button class="p" id="tgWs">Confirmar</button></div></div><div id="tgL" style="display:none"><p class="sub" style="margin:0 0 10px">Cole links t.me na caixa “Importar por link” acima. Os arquivos são baixados um por vez.</p><label class="f" for="tgQ" style="margin-top:0">Buscar nos meus grupos</label><div class="row"><input type="search" id="tgQ" placeholder="Ex.: Cavaleiro da Lua HQ" style="flex:1;min-width:0"><button class="p" id="tgQs">Buscar</button></div><p class="sub" id="tgQi" style="margin:8px 0"></p><div id="tgQr" style="margin-bottom:12px"></div><button id="tgOut">Sair da conta</button></div><p class="sub" id="tgEr" style="color:#c0392b;margin:10px 0 0"></p></div></section><section class="pane" id="p-lib"><h1>Biblioteca</h1><p class="sub" id="libSub">Suas séries. Toque numa capa para ver as edições.</p><div class="libSearch"><input type="search" id="q" placeholder="Buscar título, autor, volume ou capítulo" aria-label="Buscar na biblioteca"><button id="libMenu" aria-label="Opções da biblioteca">⋯</button></div><div id="res" style="display:none;margin-bottom:14px"></div><div class="row" style="margin-bottom:14px" id="libFlt" role="group" aria-label="Filtrar por status de leitura"><button data-f="todos" aria-pressed="true">Todos</button><button data-f="lendo" aria-pressed="false">Lendo</button><button data-f="lido" aria-pressed="false">Lidos</button><button data-f="pausado" aria-pressed="false">Pausados</button><button data-f="desistido" aria-pressed="false">Desistidos</button></div><div id="libBody"></div></section><section class="pane" id="p-set"><h1>Configurações</h1><p class="sub">Ajustes do aplicativo. Nada aqui apaga suas HQs, exceto o botão no fim da tela.</p><div class="grp"><h2>Aparência</h2><div class="st"><span>Tema</span><small class="hint">Claro, escuro ou seguindo o aparelho.</small><div class="row" id="sTheme"></div></div><div class="st"><span>Barra de abas</span><small class="hint">Onde ficam Início, Biblioteca e Adicionar: embaixo ou em cima.</small><div class="row" id="sNav"></div></div><div class="st"><span>Cor de destaque</span><small class="hint">A cor dos botões principais e dos títulos.</small><div class="row" id="sAcc"></div></div><div class="st"><span>Brilho da página</span><small class="hint">Escurece só a página da HQ, sem mexer no brilho do celular.</small><div class="row" id="sBr"></div></div></div><div class="grp"><h2>Leitura</h2><div class="st"><span>Ajuste da página</span><small class="hint">Largura: a página ocupa a largura da tela e você rola. Página inteira: a página toda cabe na tela, menor.</small><div class="row" id="sFit"></div></div><div class="st"><span>Direção de leitura</span><small class="hint">Ocidental lê da esquerda para a direita; Mangá inverte toques, setas e página dupla.</small><div class="row" id="sRtl"></div></div><div class="st"><span>Passar página arrastando</span><small class="hint">Arrastar o dedo na tela vira a página, na horizontal ou na vertical.</small><div class="row" id="sSw"></div></div><div class="st"><span>Efeito de virar página</span><small class="hint">Animação de folha virando ao trocar de página.</small><div class="row" id="sCurl"></div></div></div><div class="grp"><h2>Quadros</h2><div class="st"><span>Sensibilidade</span><small class="hint">Quantos quadros a leitura guiada tenta reconhecer em cada página.</small><div class="row" id="sGs"></div></div><div class="st"><span>Borrar fora do foco</span><small class="hint">Na leitura guiada, desfoca o resto da página ao redor do quadro atual.</small><div class="row" id="sBl"></div></div></div><div class="grp"><h2>Backup</h2><p class="sub" id="bkInfo" style="margin:4px 0 10px"></p><div class="st"><span>Backup automático</span><small class="hint">Copia biblioteca e progresso para a pasta Documentos/MinhasHQs sempre que algo muda.</small><div class="row" id="sAbk"></div></div><div class="row"><button class="p" id="bkGo">Salvar backup agora</button><span class="btn" style="position:relative;overflow:hidden">Restaurar<input type="file" id="fileRst" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer"></span></div><p class="sub" id="bkSt" style="margin:10px 0 0"></p></div><div class="grp"><h2>Armazenamento</h2><p class="sub" id="stInfo" style="margin:4px 0 10px"></p><button class="d" id="wipe">Apagar toda a biblioteca</button><button id="wipeNo" style="display:none;margin-left:8px">Cancelar</button></div></section><nav id="tabs" role="tablist"></nav><div id="ed" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="edH"><h1 id="edH" style="margin-top:0">Editar</h1><div id="eTW"><label class="f" for="eT" style="margin-top:0">Nome da HQ</label><input type="text" id="eT"></div><div class="g2" id="eVC"><div><label class="f" for="eV">Volume</label><input type="number" id="eV" min="0"></div><div><label class="f" for="eC">Capítulo</label><input type="text" id="eC" inputmode="decimal"></div></div><label class="f" for="eA">Autor ou editora</label><input type="text" id="eA"><div class="row" style="margin-top:16px"><button class="p" id="eSave">Salvar alterações</button><button id="eCancel">Cancelar</button></div></div></div><div id="menu" role="dialog" aria-modal="true"><div class="sheet"><h2 id="menuT"></h2><div id="menuB"></div><button class="mi" id="menuX" style="width:100%;text-align:left;margin-top:14px">Fechar</button></div></div><div id="help" role="dialog" aria-modal="true" aria-label="Ajuda"><div class="sheet"><h2>O que cada coisa significa</h2><p><b>Início</b> — continue de onde parou e veja suas trilhas.</p><p><b>Biblioteca</b> — todas as suas séries. A busca fica no topo dela; os filtros mostram só quem está lendo, lido, pausado ou desistido.</p><p><b>Adicionar</b> — colocar HQs novas: um arquivo conferindo os dados, vários de uma vez, ou por link/Telegram.</p><p><b>Trilha</b> — uma ordem de leitura que você monta, misturando séries. Ao terminar uma edição, a próxima é a seguinte da trilha.</p><p><b>Essencial × Complementar</b> — numa trilha, essencial é o que a história exige; complementar é tie-in opcional. Com “Só essenciais” ligado, o avanço pula os complementares.</p><p><b>Lacuna</b> — edição que falta entre as que você tem, ex.: tem o Cap. 149 e o 151, falta o 150.</p><p><b>Status</b> — lendo, lido, pausado ou desistido. Abrir uma HQ marca “lendo”; chegar na última página marca “lido”.</p><p><b>Quadros (leitura guiada)</b> — o app reconhece os quadros da página e amplia um de cada vez. O botão ↻ tenta reconhecer de novo, com outra sensibilidade.</p><p><b>Página dupla</b> — com o celular deitado, duas páginas lado a lado, como uma revista aberta. A capa fica sozinha.</p><p><b>Backup</b> — cópia das HQs, do progresso, dos status e das trilhas na pasta Documentos/MinhasHQs, que sobrevive se o app for desinstalado.</p><button class="p" id="helpX" style="width:100%;margin-top:10px">Entendi</button></div></div><div id="toast" role="status"></div><div id="lens"></div><div id="rd"><div id="rdh"><button id="rdx">Fechar</button><div class="t" id="rdt"></div><button class="zb" id="zbtn" aria-label="Zoom">🔍 Zoom</button><button class="zb" id="gbtn" aria-label="Leitura guiada por quadros">🎯 Quadros</button><button class="zb" id="gRe" aria-label="Reanalisar quadros com outra sensibilidade" title="Reanalisar quadros" style="display:none">↻</button></div><div id="zv"><img id="zpic" alt="" draggable="false"><div id="zh"></div><div id="zb"></div></div><main id="stage"><div id="msg" class="sub" style="padding:40px 20px"></div><div id="spread"><img id="pic" alt="" hidden><img id="pic2" alt="" hidden></div></main><button class="zone" id="zl" aria-label="Página anterior"></button><button class="zone" id="zr" aria-label="Próxima página"></button><div id="nextUp" role="dialog" aria-label="Próxima edição"><img id="nuCover" alt=""><div class="nm"><small id="nuKind">Próxima edição</small><b id="nuTitle"></b></div><button class="p" id="nuGo">Ler agora</button><button id="nuNo">Cancelar</button></div><div id="rdf"><button id="prev" aria-label="Página anterior">←</button><input type="range" id="sl" min="1" value="1" aria-label="Página"><span class="sub" style="margin:0;min-width:58px;text-align:center" id="cnt"></span><button id="next" aria-label="Próxima página">→</button></div></div><script src="jszip.min.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-/* ---------- abas ---------- */
+
 var TABS=[['home','⌂','Início'],['lib','▤','Biblioteca'],['add','+','Adicionar']];
 var curTab='home';var nav=$('tabs');
 TABS.forEach(function(t){var b=el('button');b.setAttribute('role','tab');b.id='t-'+t[0];var i=el('i',null,t[1]);b.appendChild(i);b.appendChild(el('span',null,t[2]));b.onclick=function(){show(t[0])};nav.appendChild(b)});
@@ -350,7 +30,7 @@ $('helpX').onclick=function(){$('help').classList.remove('on')};
 $('help').addEventListener('click',function(e){if(e.target===$('help'))$('help').classList.remove('on')});
 function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(function(){t.style.display='none'},2600)}
 
-/* ---------- configurações ---------- */
+
 var S={theme:'',acc:'#d62828',fitH:false,rtl:false,gb:true,sw:'',curl:false,br:100,gs:'n',bl:true,abk:false,nav:window.Capacitor?'t':'b'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('hq:set')||'{}'))}catch(e){}
 function placeNav(){var n=$('tabs'),a=$('awn');if(!n||!a)return;if(S.nav==='t'){if(n.previousElementSibling!==a)a.after(n);document.body.classList.add('navtop')}else{if(n.nextElementSibling)document.body.appendChild(n);document.body.classList.remove('navtop')}}
@@ -369,7 +49,7 @@ seg('sNav',[['b','Embaixo'],['t','Em cima']],'nav');
 seg('sAbk',[[false,'Desligado'],[true,'Ligado']],'abk');
 swatches();apply();
 
-/* ---------- armazenamento (IndexedDB) ---------- */
+
 function db(){return new Promise(function(res,rej){var r=indexedDB.open('hq',1);r.onupgradeneeded=function(){r.result.createObjectStore('c',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
 function tx(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('c',mode),q=fn(t.objectStore('c'));t.oncomplete=function(){res(q&&q.result)};t.onerror=function(){rej(t.error)}})})}
 var all=function(){return tx('readonly',function(s){return s.getAll()})};
@@ -377,7 +57,7 @@ var put=function(r){return tx('readwrite',function(s){return s.put(r)})};
 var del=function(id){return tx('readwrite',function(s){return s.delete(id)})};
 var clr=function(){return tx('readwrite',function(s){return s.clear()})};
 
-/* ---------- leitura de arquivos ---------- */
+
 var MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',bmp:'image/bmp'};
 function ext(n){return n.split('.').pop().toLowerCase()}
 function isImg(n){return !!MIME[ext(n)]&&n.indexOf('__MACOSX')<0&&n.split('/').pop()[0]!=='.'}
@@ -435,7 +115,7 @@ function guess(n){n=n.replace(/\.(cbr|cbz|rar|zip)$/i,'').replace(/_+/g,' ');
 async function saveRec(file,m,info){var r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:m.title||'Sem título',volume:m.volume,chapter:m.chapter,author:m.author,fname:file.name,size:file.size,pages:info.pages,cover:info.cover,added:Date.now(),hash:info.hash||'',blob:file};await put(r);autoBk();return r}
 
 
-/* ---------- cadastro ---------- */
+
 var pend=null;
 $('fileCad').onchange=function(e){var f=e.target.files[0];e.target.value='';if(f)cadAdd(f)};
 var cadQ=[],cadBusy=false;
@@ -461,7 +141,7 @@ $('cadSave').onclick=async function(){if(!pend||this.disabled)return;this.disabl
   catch(err){$('cadSt').textContent='Não foi possível salvar neste navegador.'}
   finally{this.disabled=false}};
 
-/* ---------- edição de dados ---------- */
+
 var edCb=null;
 function openEd(o){$('edH').textContent=o.head;$('eTW').style.display=o.tf!==false?'block':'none';$('eT').value=o.title||'';$('eA').value=o.author||'';
   $('eVC').style.display=o.vc?'grid':'none';if(o.vc){$('eV').value=o.volume;$('eC').value=o.chapter}
@@ -472,14 +152,14 @@ $('eSave').onclick=async function(){var cb=edCb;if(!cb||this.disabled)return;thi
   try{await cb({title:$('eT').value.trim(),author:$('eA').value.trim(),volume:$('eV').value.trim(),chapter:$('eC').value.trim()});closeEd();toast('Alterações salvas')}
   catch(err){toast('Não foi possível salvar')}finally{this.disabled=false}};
 
-/* ---------- biblioteca ---------- */
+
 var folder=null,by='t',flt='todos';
 function norm(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim()}
 function num(x){return parseFloat(x)||0}
 function ord(a,b){return num(a.volume)-num(b.volume)||num(a.chapter)-num(b.chapter)||a.fname.localeCompare(b.fname,undefined,{numeric:true})}
 function label(r,withTitle){var p=[];if(withTitle)p.push(r.title);if(r.volume!=='')p.push('Vol. '+r.volume);if(r.chapter!=='')p.push('Cap. '+r.chapter);return p.join(' · ')||r.fname}
 function prog(r){var q=NaN;try{q=parseInt(localStorage.getItem('hq:pos:'+r.id),10)}catch(e){}return isNaN(q)?r.pages+' pág.':'pág. '+(q+1)+' de '+r.pages}
-/* ---------- status de leitura (módulo status-manager.js + status-borders.css) ---------- */
+
 var STKEY='hq_reader_status_map_v1',STLIST=['nenhum','lendo','lido','pausado','desistido'];
 function stMap(){if(window.HQStatus)return window.HQStatus.loadStatusMap();try{var m=JSON.parse(localStorage.getItem(STKEY)||'{}');return m&&typeof m==='object'&&!Array.isArray(m)?m:{}}catch(e){return{}}}
 function stOf(id){return stMap()[id]||'nenhum'}
@@ -574,7 +254,7 @@ $('libMenu').onclick=function(){openMenu('Biblioteca',[
 ])};
 document.querySelectorAll('#libFlt button').forEach(function(b){b.onclick=function(){flt=b.dataset.f;folder=null;renderLib()}});
 function frac(r,sm){if(sm[r.id]==='lido')return 1;var q=NaN;try{q=parseInt(localStorage.getItem('hq:pos:'+r.id),10)}catch(e){}return isNaN(q)||!r.pages?0:Math.min(1,(q+1)/r.pages)}
-/* ---------- início (Fase 1: fileiras estilo Netflix) ---------- */
+
 function posOf(r){var q=NaN;try{q=parseInt(localStorage.getItem('hq:pos:'+r.id),10)}catch(e){}return isNaN(q)?0:q}
 function readAt(r){var q=0;try{q=parseInt(localStorage.getItem('hq:at:'+r.id),10)||0}catch(e){}return q}
 function contHide(){try{var a=JSON.parse(localStorage.getItem('hq:contHide')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
@@ -597,7 +277,7 @@ function cardItem(r,sm){var c=el('button','rcard');c.appendChild(coverEl(r.cover
   c.onclick=function(){openReader(r)};return c}
 function rail(body,title,sub,cards){if(!cards.length)return;body.appendChild(el('h2','secT',title));if(sub)body.appendChild(el('p','secS',sub));
   var r=el('div','rail');cards.forEach(function(c){r.appendChild(c)});body.appendChild(r)}
-/* ---------- trilhas de leitura (Fase 2) ---------- */
+
 var homeView=null,trailDraft=null,trailEdit=false;
 function loadTrails(){try{var a=JSON.parse(localStorage.getItem('hq:trails')||'[]');if(!Array.isArray(a))return[];
   return a.filter(function(t){return t&&typeof t.id==='string'&&typeof t.name==='string'&&Array.isArray(t.items)})
@@ -763,7 +443,7 @@ async function renderHome(){
     hm.appendChild(el('span',null,(r0.author||'Autor não informado')+' · '+prog(r0)));
     hm.appendChild(pbarEl(Math.round(100*frac(r0,sm))));
     var hb=el('button','p','▶ Continuar');hb.onclick=function(){openReader(r0)};hm.appendChild(hb);
-    var hx=el('button',null,'Tirar daqui');hx.title='Remove do Continuar lendo sem apagar progresso nem status';
+    var hx=el('button','quiet','tirar daqui');hx.title='Remove do Continuar lendo sem apagar progresso nem status';
     hx.onclick=function(){var h=contHide();if(h.indexOf(r0.id)<0)h.push(r0.id);try{localStorage.setItem('hq:contHide',JSON.stringify(h))}catch(e){}renderHome()};
     hm.appendChild(hx);hero.appendChild(hm);body.appendChild(hero)}
   rail(body,'Continuar lendo','',cont.slice(1,13).map(function(r){return cardItem(r,sm)}));
@@ -777,15 +457,15 @@ async function renderHome(){
   rail(body,'Séries em andamento','',series.filter(function(s){return s.pct>0&&s.pct<100}).sort(function(a,b){return b.at-a.at}).slice(0,12).map(function(s){return cardSeries(s)}));
 }
 
-/* ---------- configurações: armazenamento ---------- */
+
 async function storInfo(){try{var r=await all(),s=r.reduce(function(a,x){return a+(x.size||0)},0);$('stInfo').textContent=r.length+' arquivos · '+(s/1048576).toFixed(1)+' MB neste aparelho.'}catch(e){$('stInfo').textContent='Armazenamento indisponível.'}}
 $('wipe').onclick=function(){var b=this;if(b.dataset.s){try{localStorage.removeItem(STKEY);localStorage.removeItem('hq:last');localStorage.removeItem('hq:trails');localStorage.removeItem('hq:contHide');Object.keys(localStorage).filter(function(k){return k.indexOf('hq:pos:')===0||k.indexOf('hq:fi:')===0||k.indexOf('hq:at:')===0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}clr().then(function(){b.dataset.s='';b.textContent='Apagar toda a biblioteca';$('wipeNo').style.display='none';storInfo();toast('Biblioteca apagada')})}else{b.dataset.s=1;b.textContent='Toque de novo para confirmar';$('wipeNo').style.display='inline-block'}};
 $('wipeNo').onclick=function(){var b=$('wipe');b.dataset.s='';b.textContent='Apagar toda a biblioteca';this.style.display='none'};
 
-/* ---------- drive / importação em lote ---------- */
+
 $('fileDrv').onchange=function(e){var fs=Array.prototype.slice.call(e.target.files);e.target.value='';if(fs.length)impFiles(fs,$('drvSt'))};
 
-/* ---------- importar por link (somente CBZ/CBR) ---------- */
+
 function directUrl(u){var m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/open\?id=([\w-]+)/);return m?'https://drive.google.com/uc?export=download&id='+m[1]:u}
 async function getLink(u,st,tag){
   if(tgParse(u))return tgGet(u,st,tag);
@@ -802,7 +482,7 @@ async function getLink(u,st,tag){
   if(!/\.(cbz|cbr)$/i.test(n))n=n.replace(/\.(zip|rar)$/i,'')+(rar?'.cbr':'.cbz');
   return new File([b],n)}
 async function impOne(f){try{var info=await analyze(f);if(await isDup(info.hash))return -1;await saveRec(f,mergeMeta(guess(f.name),info.meta),info);return 1}catch(err){
-  /* ZIP com quadrinhos dentro: extrai os CBZ/CBR e importa um por um */
+  
   if(window.HQZip){try{var inner=await window.HQZip.extractComicsFromZip(f),ok=0;
     for(var j=0;j<inner.length;j++){try{var ii=await analyze(inner[j]);if(await isDup(ii.hash))continue;await saveRec(inner[j],mergeMeta(guess(inner[j].name),ii.meta),ii);ok++}catch(e2){}}
     if(ok)return ok}catch(e3){}}
@@ -816,10 +496,10 @@ $('lnkGo').onclick=async function(){var us=$('lnk').value.split(/\s+/).filter(Bo
   if(fs.length){await impFiles(fs,st);$('lnk').value=''}
   if(tf.length){tf.forEach(cadAdd);$('lnk').value='';st.textContent=tf.length+' arquivo(s) do Telegram enviado(s) ao Adicionar.';show('cad')}
   if(bad.length)st.textContent+=' Não baixei: '+bad.join('; ')+'. Se for bloqueio do navegador (CORS), no APK ative o HTTP nativo do Capacitor.'};
-/* gancho para o APK: o plugin de "compartilhar/abrir com" chama window.hqImportFiles([File,...]) */
+
 window.hqImportFiles=function(fs){show('drv');return impFiles(Array.prototype.slice.call(fs),$('drvSt'))};
 
-/* ---------- telegram (conta conectada; o cliente vem do adaptador hqtg-adapter.js) ---------- */
+
 var TG=function(){return window.HQTG};
 function tgParse(u){u=(u||'').trim();
   var m=u.match(/(?:https?:\/\/)?t\.me\/c\/(\d+)\/(?:\d+\/)?(\d+)/i);if(m)return{priv:true,chat:m[1],id:+m[2]};
@@ -849,7 +529,7 @@ $('tgKs').onclick=function(){tgRun(async function(){var r=await TG().signIn($('t
 $('tgWs').onclick=function(){tgRun(async function(){await TG().checkPassword($('tgPw').value);$('tgPw').value='';tgStage('in')})};
 $('tgOut').onclick=function(){tgRun(async function(){await TG().signOut();tgStage('phone')})};
 
-/* ---------- busca no telegram ---------- */
+
 function fmtMB(n){return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
 $('tgQs').onclick=function(){tgRun(async function(){
   var q=$('tgQ').value.trim(),box=$('tgQr'),inf=$('tgQi');if(!q)return;box.textContent='';
@@ -868,7 +548,7 @@ $('tgQs').onclick=function(){tgRun(async function(){
     row.appendChild(b);box.appendChild(row)})})};
 $('tgQ').addEventListener('keydown',function(e){if(e.key==='Enter')$('tgQs').click()});
 
-/* ---------- pesquisa ---------- */
+
 async function renderSea(recsIn){var box=$('res');box.textContent='';var q=norm($('q').value);
   var recs=recsIn;if(!recs){try{recs=await all()}catch(e){return}}
   var hit=recs.filter(function(r){return !q||norm([r.title,r.author,r.fname,r.volume!==''?'vol '+r.volume:'',r.chapter!==''?'cap '+r.chapter:''].join(' ')).indexOf(q)>-1})
@@ -877,10 +557,10 @@ async function renderSea(recsIn){var box=$('res');box.textContent='';var q=norm(
   rows(box,hit,true,renderSea)}
 var qt=0;$('q').oninput=function(){clearTimeout(qt);qt=setTimeout(function(){folder=null;renderLib()},150)};
 
-/* ---------- leitor ---------- */
+
 var NATIVE=!!(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App);
 var pages=[],cur=0,cache={},rid='',hp=false,pgBusy=false,curRec=null,nextRec=null,nuT=0,nuCd=0,nuOffFor='',curTrailId='';
-/* ponte para o módulo page-navigator.js (botões Anterior/Próxima, contador e setas) */
+
 window.__hqReaderState=function(){var st=spreadOn()&&!gm?(cur===0?1:2):1;return{currentIndex:cur,totalPages:pages.length,rtl:!!S.rtl,canPrev:cur>0,canNext:pages.length>0&&cur+st<pages.length,counterText:pages.length?cntText(cur):''}};
 window.__hqGoToPage=function(i){if(gm)step(i>cur?1:-1);else{var d=i-cur;if(d)turnPage(d)}};
 function navRender(){if(window.HQNav)window.HQNav.render()}
@@ -901,7 +581,7 @@ async function openReader(r,trailId){rid=r.id;curRec=r;nextRec=null;curTrailId=t
 function tip(){try{if(localStorage.getItem('hq:tip'))return;localStorage.setItem('hq:tip','1')}catch(e){}toast('Pinça ou toque duplo = zoom · segure o dedo = lupa')}
 function load(i){if(i<0||i>=pages.length)return Promise.resolve(null);if(!cache[i])cache[i]=pages[i].get().then(function(b){return toData(b,pages[i].name)});return cache[i]}
 function preload(i){if(i<0||i>=pages.length)return;load(i).then(function(u){if(u){var im=new Image();im.src=u}},function(){})}
-/* página dupla deitado: capa sozinha, depois pares (1,2), (3,4)… */
+
 function spreadOn(){return innerWidth>innerHeight&&pages.length>1&&!gm}
 function pairStart(i){return i<=0?0:(i%2?i:i-1)}
 function secondIdx(i){return spreadOn()&&i>0&&i+1<pages.length?i+1:-1}
@@ -942,16 +622,16 @@ addEventListener('resize',onResize);addEventListener('orientationchange',onResiz
 function closeReader(fromPop){hideNextUp(false);try{wake(false);resetZoom()}catch(e){}autoBk();$('rd').classList.remove('on');document.body.style.overflow='';dropCache();pages=[];cur=0;curRec=null;nextRec=null;curTrailId='';navRender();if(curTab==='home')renderHome();if(curTab==='lib')renderLib();if(!fromPop&&hp){hp=false;try{history.back()}catch(e){}}}
 $('rdx').onclick=function(){closeReader(false)};
 $('next').onclick=function(){advance(1)};$('prev').onclick=function(){advance(-1)};
-/* toque nas laterais vira a página; espera um instante para não virar no toque duplo (zoom) */
+
 var zoneT=0,noClick=0;
 function turn(d){if(Date.now()-noClick<500)return;clearTimeout(zoneT);zoneT=setTimeout(function(){zoneT=0;advance(d)},240)}
 $('zr').onclick=function(){turn(S.rtl?-1:1)};$('zl').onclick=function(){turn(S.rtl?1:-1)};
 $('sl').oninput=function(){go(parseInt(this.value,10)-1)};
 addEventListener('keydown',function(e){if(!$('rd').classList.contains('on'))return;if(e.key==='Escape'){if(Z.on)exitZoom();else closeReader(false);return}if(window.HQNav)return;if(e.key==='ArrowRight'){e.preventDefault();advance(S.rtl?-1:1)}if(e.key==='ArrowLeft'){e.preventDefault();advance(S.rtl?1:-1)}});
-/* botão voltar do Android (WebView): fecha o zoom e depois o leitor */
+
 addEventListener('popstate',function(){hp=false;if(!$('rd').classList.contains('on'))return;if(Z.on){exitZoom();try{history.pushState({hq:1},'');hp=true}catch(e){}}else closeReader(true)});
 
-/* ---------- zoom (botão, pinça, toque duplo) e lupa (segurar o dedo) ---------- */
+
 var rd=$('rd'),zv=$('zv'),zp=$('zpic'),zh=$('zh'),lens=$('lens');
 var Z={on:false,s:1,x:0,y:0,bw:0,bh:0,vl:0,vt:0,vw:0,vh:0},G=null,lastTap=null,lensOn=false,lensT=0;
 function box(){var h=$('rdh').getBoundingClientRect(),f=$('rdf').getBoundingClientRect();
@@ -1031,14 +711,14 @@ function tend(e){
     else swipe(g,c.clientX-g.sx,c.clientY-g.sy)}}
 rd.addEventListener('touchend',tend,{passive:false});
 rd.addEventListener('touchcancel',function(){clearTimeout(lensT);endLens();if(G&&G.m==='p'){if(Z.s<1.08)exitZoom();else{clampZ();draw(true)}}G=null});
-/* mouse (testes no computador) */
+
 var md=null;
 zv.addEventListener('mousedown',function(e){md={x:e.clientX,y:e.clientY}});
 addEventListener('mousemove',function(e){if(!md||!Z.on)return;Z.x+=e.clientX-md.x;Z.y+=e.clientY-md.y;md={x:e.clientX,y:e.clientY};clampZ();draw(false)});
 addEventListener('mouseup',function(){md=null});
 zv.addEventListener('wheel',function(e){e.preventDefault();var ns=Math.max(1,Math.min(6,Z.s*(e.deltaY<0?1.15:1/1.15)));zoomAt(ns,e.clientX,e.clientY);clampZ();draw(false)},{passive:false});
 zv.addEventListener('dblclick',function(e){if(Date.now()-noClick>600)toggleZoom(e.clientX,e.clientY)});
-/* ---------- leitura guiada: quadros e balões ---------- */
+
 var gm=0,FL=[],fi=-1,AN={},arr='';
 function glabel(){var b=$('gbtn');b.textContent='🎯 Quadros';b.setAttribute('aria-pressed',!!gm);$('gRe').style.display=gm?'':'none'}
 function analyze2(img){
@@ -1094,8 +774,7 @@ function analyze2(img){
   var P=pan({x:0,y:0,w:W,h:H},false,0,0).filter(function(r){return r.w*r.h>=W*H*PR.a});
   if(P.length<2){var Q=comp().filter(function(r){return r.sol>=.8&&framed(r.h4)});if(Q.length>1)P=Q}
   if(!P.length)P=[{x:0,y:0,w:W,h:H}];
-  /* ordem de leitura: agrupa em faixas horizontais (quadros lado a lado
-     ou escalonados) e ordena cada faixa no sentido da leitura */
+  
   P=(function(items){items=items.slice().sort(function(a,b){return a.y-b.y||(S.rtl?b.x-a.x:a.x-b.x)});
     var out=[],band=[],bandBottom=0,firstH=0;
     function flush(){band.sort(function(a,b){return S.rtl?b.x-a.x:a.x-b.x});out=out.concat(band);band=[]}
@@ -1197,14 +876,14 @@ $('gbtn').onclick=function(){
     toast(first?'Toque num quadro para ampliar · ↻ reconhece os quadros de novo':'Leitura guiada ligada')}
   else if(fi>=0)overview();
   else{gm=0;glabel();FL=[];fi=-1;zh.textContent='';exitZoom();go(cur)}};
-/* ---------- extras ---------- */
+
 var wl=null;
 function wake(on){try{if(on){if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}else if(wl){wl.release();wl=null}}catch(e){}}
 document.addEventListener('visibilitychange',function(){
   if(document.visibilityState==='visible'){if(rd.classList.contains('on')){wake(true);bl()}}
   else{clearTimeout(preT);var o=$('zb');clearTimeout(bl.t);o.style.display='none';o.style.opacity=0}});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-/* ---------- backup ---------- */
+
 var BK='MinhasHQs',bkBusy=false,bkT=0;
 var FSP=function(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem};
 function b64(b){return new Promise(function(res,rej){var f=new FileReader();f.onload=function(){res(String(f.result).split(',')[1]||'')};f.onerror=rej;f.readAsDataURL(b)})}
@@ -1269,7 +948,7 @@ $('fileRst').onchange=async function(e){
   st.textContent=ok+' restaurados, '+dup+' já existiam.'+(bad.length?' Falharam: '+bad.join(', ')+'.':'')+(idx&&idx.settings?' Reabrindo para aplicar as configurações…':'');
   if(idx&&idx.settings)setTimeout(function(){location.reload()},1800);
   storInfo()};
-/* ---------- voltar do Android e recuperação da interface ---------- */
+
 function goBack(){
   if($('menu').classList.contains('on')){closeMenu();return}
   if($('help').classList.contains('on')){$('help').classList.remove('on');return}
@@ -1309,6 +988,4 @@ window.HQNav = createPageNavigator({
   formatCounter: function (i, t) { return t ? (i + 1) + ' de ' + t : ''; }
 });
 HQStatus.syncAllStatusesToDOM();
-</script>
-</body>
-</html>
+</script></body></html>
