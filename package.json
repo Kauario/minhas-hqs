@@ -17,7 +17,7 @@
     "jszip": "3.10.1",
     "stream-browserify": "^3.0.0",
     "telegram": "^2.26.22",
-    "unrarit": "0.0.5"
+    "unrarit": "0.0.6"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.0.0",
