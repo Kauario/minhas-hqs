@@ -638,6 +638,7 @@ var st=$('lnkSt'),done=lnkQueue.filter(function(x){return x.status==='ok'}).leng
 err=lnkQueue.filter(function(x){return x.status==='erro'}).length;
 if(lnkQueue.length)st.textContent=done+' de '+lnkQueue.length+' concluído(s)'+(err?' · '+err+' com erro':'')+(lnkBusy?' · processando…':'')}
 async function lnkRun(){if(lnkBusy)return;lnkBusy=true;lnkCancel=false;
+if(bgDl()&&bgDl().startFg)bgDl().startFg({title:'Baixando da fila de links…'}).catch(function(){});
 var cb=$('lnkCancel');if(cb)cb.style.display='inline-block';
 for(var i=0;i<lnkQueue.length;i++){var it=lnkQueue[i];
 if(it.status!=='espera')continue;
@@ -654,6 +655,7 @@ catch(err){it.status='erro';
 it.state='Erro: '+((err&&err.message)||err)+(/fetch|network|CORS/i.test(String(err&&err.message))?' (pode ser bloqueio do site/CORS)':'')}
 lnkRender()}
 lnkBusy=false;if(cb)cb.style.display='none';
+if(bgDl()&&bgDl().stopFg)bgDl().stopFg().catch(function(){});
 var left=lnkQueue.filter(function(x){return x.status==='erro'});
 $('lnk').value=left.map(function(x){return x.url}).join('\n');
 if(lnkQueue.some(function(x){return x.status==='ok'}))toast('Fila de links concluída');
@@ -706,10 +708,12 @@ its.forEach(function(it){var row=el('div','item'),m=el('div','m');m.appendChild(
 var sp=el('span',null,it.chat+' · '+fmtMB(it.size)+' · '+new Date(it.date*1000).toLocaleDateString('pt-BR'));m.appendChild(sp);row.appendChild(m);
 var b=el('button','p','Importar');b.onclick=async function(){
 b.disabled=true;$('tgEr').textContent='';
-try{var out=await TG().fetch(it.key,it.id,{onProgress:function(d,t){b.textContent=t?Math.round(d*100/t)+'%':fmtMB(d)}});
+try{if(bgDl()&&bgDl().startFg)bgDl().startFg({title:'Baixando do Telegram…'}).catch(function(){});
+var out=await TG().fetch(it.key,it.id,{onProgress:function(d,t){b.textContent=t?Math.round(d*100/t)+'%':fmtMB(d)}});
 b.textContent='Conferindo…';var f=await asComic(out.blob,out.name||it.name);
-cadAdd(f);b.textContent='Em Adicionar ✓';toast('Confira os dados em Adicionar');show('cad')}
-catch(err){b.disabled=false;b.textContent='Importar';$('tgEr').textContent='Erro: '+((err&&err.message)||err)}};
+cadAdd(f);if(bgDl()&&bgDl().stopFg)bgDl().stopFg().catch(function(){});
+b.textContent='Em Adicionar ✓';toast('Confira os dados em Adicionar');show('cad')}
+catch(err){if(bgDl()&&bgDl().stopFg)bgDl().stopFg().catch(function(){});b.disabled=false;b.textContent='Importar';$('tgEr').textContent='Erro: '+((err&&err.message)||err)}};
 row.appendChild(b);box.appendChild(row)})})};
 $('tgQ').addEventListener('keydown',function(e){if(e.key==='Enter')$('tgQs').click()});
 async function renderSea(recsIn){var box=$('res');box.textContent='';var q=norm($('q').value);
