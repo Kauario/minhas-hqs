@@ -30,6 +30,10 @@ if(verCmp(v,APPV)>0){st.textContent='Nova versão: '+v+' (você está na '+APPV+
 st.style.textDecoration='underline';st.onclick=function(){if(asset)window.open(asset.browser_download_url,'_blank')}}
 else st.textContent='Você já está na mais recente ('+APPV+').';
 }catch(e){st.textContent='Não consegui verificar. Tente de novo.'}};
+var _cv=$('cvKey');if(_cv){_cv.value=cvKey();
+_cv.onchange=function(){try{localStorage.setItem('hq:cvkey',_cv.value.trim())}catch(e){}
+toast(_cv.value.trim()?'Chave do Comic Vine salva neste aparelho':'Chave removida')}}
+var _cm=$('metaAll');if(_cm)_cm.onclick=function(){completarMeta($('metaSt'))};
 $('helpBtn').onclick=function(){$('help').classList.add('on')};
 $('helpX').onclick=function(){$('help').classList.remove('on')};
 $('help').addEventListener('click',function(e){if(e.target===$('help'))$('help').classList.remove('on')});
@@ -184,6 +188,63 @@ try{localStorage.removeItem('hq:pos:'+r.id);localStorage.removeItem('hq:fi:'+r.i
 del(r.id).then(function(){toast('HQ excluída');after()})}},
 {label:'Cancelar'}])}}
 ])};it.appendChild(dots);box.appendChild(it)})}
+function cvKey(){try{return localStorage.getItem('hq:cvkey')||''}catch(e){return''}}
+async function metaMangaDex(title){
+var u='https://api.mangadex.org/manga?limit=8&includes[]=author&includes[]=cover_art&title='+encodeURIComponent(title);
+var r=await fetch(u);if(!r.ok)throw new Error('MangaDex respondeu '+r.status);
+var d=await r.json();
+return (d.data||[]).map(function(m){var a=m.attributes||{};
+var author=(m.relationships||[]).filter(function(x){return x.type==='author'})[0];
+var cover=(m.relationships||[]).filter(function(x){return x.type==='cover_art'})[0];
+var desc=(a.description&&(a.description['pt-br']||a.description.en))||'';
+return{src:'MangaDex',title:(a.title&&(a.title.en||a.title['ja-ro']||Object.values(a.title)[0]))||title,
+author:author&&author.attributes?author.attributes.name||'':'',year:a.year?String(a.year):'',
+chars:(a.tags||[]).map(function(t){return t.attributes&&t.attributes.name?t.attributes.name.en:''}).filter(Boolean).slice(0,8).join(', '),
+desc:desc.replace(/\[Written by[^\]]*\]/g,'').trim().slice(0,600),
+cover:cover&&cover.attributes?'https://uploads.mangadex.org/covers/'+m.id+'/'+cover.attributes.fileName+'.256.jpg':''}})}
+async function metaComicVine(title){
+var k=cvKey();if(!k)return[];
+var u='https://comicvine.gamespot.com/api/search/?api_key='+encodeURIComponent(k)+
+'&format=json&resources=volume&limit=8&field_list=name,start_year,publisher,deck,description,image,count_of_issues&query='+encodeURIComponent(title);
+var r=await fetch(u);if(!r.ok)throw new Error('Comic Vine respondeu '+r.status);
+var d=await r.json();if(d.error&&d.error!=='OK')throw new Error('Comic Vine: '+d.error);
+return (d.results||[]).map(function(v){return{src:'Comic Vine',title:v.name||title,
+author:v.publisher?v.publisher.name||'':'',year:v.start_year?String(v.start_year):'',
+chars:'',desc:String(v.deck||v.description||'').replace(/<[^>]+>/g,'').trim().slice(0,600),
+cover:v.image?v.image.thumb_url||'':''}})}
+async function applyMeta(items,cand){
+var n=0;for(var i=0;i<items.length;i++){var r=items[i],changed=false;
+if(!r.author&&cand.author){r.author=cand.author;changed=true}
+if(!r.year&&cand.year){r.year=cand.year;changed=true}
+if(!r.chars&&cand.chars){r.chars=cand.chars;changed=true}
+if(!r.desc&&cand.desc){r.desc=cand.desc;changed=true}
+if(changed){await put(r);n++}}
+autoBk();return n}
+async function buscarMeta(items,title,after){
+toast('Buscando metadados de '+title+'…');
+var cands=[],errs=[];
+try{cands=cands.concat(await metaMangaDex(title))}catch(e){errs.push(e.message)}
+try{cands=cands.concat(await metaComicVine(title))}catch(e){errs.push(e.message)}
+if(!cands.length){toast(errs.length?'Não consegui buscar: '+errs.join('; '):'Nenhum candidato encontrado para '+title);return}
+openMenu('Metadados de '+title,cands.slice(0,10).map(function(c){
+return{label:c.title+(c.year?' ('+c.year+')':''),sub:c.src+(c.author?' · '+c.author:'')+(c.desc?' — '+c.desc.slice(0,90)+'…':''),
+fn:async function(){var n=await applyMeta(items,c);
+toast(n?'Metadados aplicados em '+n+' edição(ões)':'Nada novo pra preencher');after()}}}))}
+async function completarMeta(st){
+var recs=await all(),series=seriesOf(recs,stMap())
+.filter(function(sr){return sr.items.some(function(r){return !r.author||!r.year})});
+if(!series.length){st.textContent='Todas as séries já têm autor e ano.';return}
+var ok=0,duvidas=[];
+for(var i=0;i<series.length;i++){var sr=series[i];
+st.textContent='Completando metadados: '+(i+1)+' de '+series.length+' — '+sr.title;
+var cands=[];try{cands=cands.concat(await metaMangaDex(sr.title))}catch(e){}
+try{cands=cands.concat(await metaComicVine(sr.title))}catch(e){}
+var exact=cands.filter(function(c){return norm(c.title)===norm(sr.title)});
+if(exact.length===1){await applyMeta(sr.items,exact[0]);ok++}
+else duvidas.push(sr.title);
+await new Promise(function(res){setTimeout(res,350)})}
+st.textContent=ok+' série(s) completada(s) automaticamente.'+
+(duvidas.length?' Para revisar na página da série (Buscar metadados): '+duvidas.join(', ')+'.':'')}
 async function renderLib(){
 var body=$('libBody');body.textContent='';
 var recs;try{recs=await all()}catch(e){body.appendChild(el('p','sub','O armazenamento está indisponível neste navegador.'));return}
@@ -204,6 +265,9 @@ ef.onclick=function(){var opts=[];
 if(by==='t')opts.push({label:'Criar trilha desta série',sub:'Começa uma trilha com estas edições, nesta ordem',fn:function(){
 trailDraft={id:'',name:t0,onlyEss:false,items:items.map(function(r){return{id:r.id,kind:'e'}})};
 homeView={type:'edit'};show('home',true);homeView={type:'edit'};renderHome()}});
+if(by==='t'){opts.push({label:'🔎 Buscar metadados',sub:'MangaDex'+(cvKey()?' e Comic Vine':'')+': autor, ano, gêneros e sinopse',fn:function(){buscarMeta(items,t0,renderLib)}});
+opts.push({label:'Ver no site oficial da Marvel',sub:'Abre a busca do marvel.com com o nome da série',fn:function(){
+window.open('https://www.marvel.com/search?query='+encodeURIComponent(t0),'_blank')}})}
 opts.push({label:'Editar pasta',sub:by==='t'?'Renomear a série ou trocar o autor de todas as edições':'Trocar o autor de todas as edições',fn:function(){
 openEd({head:'Editar pasta',tf:by==='t',title:t0,author:a0,vc:false,save:async function(v){for(var k=0;k<items.length;k++){var q=items[k];if(by==='t'&&v.title&&v.title!==t0)q.title=v.title;if(v.author!==a0)q.author=v.author;await put(q)}folder=null;autoBk();renderLib()}})}});
 openMenu(name(items[0]),opts)};body.appendChild(ef);
@@ -214,6 +278,8 @@ var hm=el('div','hm');hm.appendChild(el('b',null,items[0].title));
 hm.appendChild(el('span',null,(items[0].author||'Autor não informado')+' · '+items.length+(items.length>1?' edições':' edição')+' · '+items.reduce(function(a,r){return a+(r.pages||0)},0)+' páginas'));
 var pb2=el('div','pbar');var pf2=el('i');pf2.style.width=pct2+'%';pb2.appendChild(pf2);hm.appendChild(pb2);
 hm.appendChild(el('span',null,pct2+'% da série lido'));
+var _desc=(items.filter(function(r){return r.desc})[0]||{}).desc;
+if(_desc){var dp=el('p','sub',_desc);dp.style.margin='8px 0 0';hm.appendChild(dp)}
 var hb=el('button','p',nx?((posOf(nx)>0||sm2[nx.id]==='lendo'?'▶ Continuar · ':'▶ Ler · ')+label(nx,false)):'↻ Reler do início');
 hb.onclick=function(){if(nx)openReader(nx);else{var f=items[0];try{localStorage.removeItem('hq:pos:'+f.id);localStorage.removeItem('hq:fi:'+f.id)}catch(e){}stSet(f.id,'lendo');openReader(f)}};
 hm.appendChild(hb);hero.appendChild(hm);body.appendChild(hero);
@@ -1183,7 +1249,7 @@ function b64(b){return new Promise(function(res,rej){var f=new FileReader();f.on
 function safeName(n){return String(n||'arquivo').replace(/[\\\/:*?"<>|\u0000-\u001f]+/g,'_').slice(0,120)}
 function bkIndex(recs,names){var pos={},at={},i,k,last='';
 try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k.indexOf('hq:pos:')===0)pos[k.slice(7)]=localStorage.getItem(k);if(k.indexOf('hq:at:')===0)at[k.slice(6)]=localStorage.getItem(k)}last=localStorage.getItem('hq:last')||''}catch(e){}
-return JSON.stringify({app:'MinhasHQs',v:1,date:Date.now(),settings:S,last:last,pos:pos,at:at,status:stMap(),trails:loadTrails(),fav:favs(),recHide:recHide(),log:(function(){try{return JSON.parse(localStorage.getItem('hq:log')||'{}')}catch(e){return{}}})(),items:recs.map(function(r){return{id:r.id,title:r.title,volume:r.volume,chapter:r.chapter,author:r.author,year:r.year||'',chars:r.chars||'',fname:r.fname,size:r.size,pages:r.pages,cover:r.cover,added:r.added,hash:r.hash||'',file:names[r.id]}})})}
+return JSON.stringify({app:'MinhasHQs',v:1,date:Date.now(),settings:S,last:last,pos:pos,at:at,status:stMap(),trails:loadTrails(),fav:favs(),recHide:recHide(),log:(function(){try{return JSON.parse(localStorage.getItem('hq:log')||'{}')}catch(e){return{}}})(),items:recs.map(function(r){return{id:r.id,title:r.title,volume:r.volume,chapter:r.chapter,author:r.author,year:r.year||'',chars:r.chars||'',desc:r.desc||'',fname:r.fname,size:r.size,pages:r.pages,cover:r.cover,added:r.added,hash:r.hash||'',file:names[r.id]}})})}
 async function bkSave(silent){
 var F=FSP(),st=$('bkSt');if(bkBusy)return;bkBusy=true;
 try{
@@ -1221,7 +1287,7 @@ if(idx)idx.items.forEach(function(it){by[it.file||it.fname]=it});
 for(i=0;i<rest.length;i++){var f=rest[i],it=by[f.name];st.textContent='Restaurando '+(i+1)+' de '+rest.length+'…';
 try{var k=(it?it.fname:f.name)+'|'+f.size;
 if(have[k]){dup++;if(it)map[it.id]=have[k];continue}
-if(it){await put({id:it.id,title:it.title,volume:it.volume,chapter:it.chapter,author:it.author,year:typeof it.year==='string'?it.year.slice(0,10):'',chars:typeof it.chars==='string'?it.chars.slice(0,300):'',fname:it.fname,size:f.size,pages:it.pages,cover:(typeof it.cover==='string'&&it.cover.indexOf('data:image/')===0)?it.cover:'',added:it.added||Date.now(),hash:it.hash||'',blob:f});map[it.id]=it.id}
+if(it){await put({id:it.id,title:it.title,volume:it.volume,chapter:it.chapter,author:it.author,year:typeof it.year==='string'?it.year.slice(0,10):'',chars:typeof it.chars==='string'?it.chars.slice(0,300):'',desc:typeof it.desc==='string'?it.desc.slice(0,600):'',fname:it.fname,size:f.size,pages:it.pages,cover:(typeof it.cover==='string'&&it.cover.indexOf('data:image/')===0)?it.cover:'',added:it.added||Date.now(),hash:it.hash||'',blob:f});map[it.id]=it.id}
 else await saveRec(f,guess(f.name),await analyze(f));
 have[k]=it?it.id:'';ok++}
 catch(err){bad.push(f.name)}}
