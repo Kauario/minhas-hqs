@@ -58,6 +58,22 @@ jobs:
           sed -i 's/<application /<application android:requestLegacyExternalStorage="true" /' android/app/src/main/AndroidManifest.xml
           sed -i 's/<application /<application android:allowBackup="false" /' android/app/src/main/AndroidManifest.xml
           sed -i 's#<application #<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <application #' android/app/src/main/AndroidManifest.xml
+      - name: Plugin de download em segundo plano
+        run: |
+          cp bg/BgDlPlugin.java android/app/src/main/java/com/minhashqs/app/
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('android/app/src/main/java/com/minhashqs/app/MainActivity.java')
+          s = p.read_text()
+          if 'BgDlPlugin' not in s:
+              if 'super.onCreate' in s:
+                  s = s.replace('super.onCreate', 'registerPlugin(BgDlPlugin.class);\n        super.onCreate', 1)
+              else:
+                  s = s.replace('public class MainActivity extends BridgeActivity {',
+                      'public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(BgDlPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n', 1)
+              p.write_text(s)
+          print(p.read_text())
+          PY
       - name: Compilar o APK
         run: |
           cd android
