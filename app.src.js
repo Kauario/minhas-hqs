@@ -290,6 +290,41 @@ var gps=gapsOf(items);if(gps.length){var gc=el('div','card gapCard');gc.appendCh
 var gp=el('p','sub','Edições que faltam entre as que você tem:');gp.style.margin='6px 0 10px';gc.appendChild(gp);
 gps.slice(0,40).forEach(function(g){gc.appendChild(el('span','badge','Falta '+(g.volume!==''&&g.volume!=null?'Vol. '+g.volume+' · ':'')+'Cap. '+g.chapter))});
 if(gps.length>40)gc.appendChild(el('span','badge','+'+(gps.length-40)+' outras'));
+var _fb=el('button','p','🔎 Buscar as que faltam no Telegram');_fb.style.cssText='display:block;margin-top:12px';
+var _fr=el('div');_fr.style.marginTop='10px';
+_fb.onclick=async function(){_fb.disabled=true;_fr.textContent='';
+try{await loadTG();if(!TG()||typeof TG().search!=='function')throw new Error('cliente do Telegram indisponível nesta versão');
+var stt=await TG().state();if(!stt||!stt.loggedIn)throw new Error('conecte sua conta do Telegram em Adicionar primeiro');
+var title=items[0].title,found=0;
+for(var gi=0;gi<Math.min(gps.length,20);gi++){var g=gps[gi];
+_fb.textContent='Buscando Cap. '+g.chapter+' ('+(gi+1)+' de '+Math.min(gps.length,20)+')…';
+var r=await TG().search(title+' '+g.chapter).catch(function(){return null});
+var its=((r&&r.items)||[]).filter(function(x){
+var m=String(x.name||'').match(/(\d+)\s*\.(cbz|cbr|zip|rar)$/i);
+return m&&+m[1]===g.chapter});
+if(!its.length)continue;found++;
+its.slice(0,3).forEach(function(x){var row=el('div','item'),m2=el('div','m');
+m2.appendChild(el('b',null,x.name));
+m2.appendChild(el('span',null,x.chat+' · '+fmtMB(x.size)));
+row.appendChild(m2);
+var ib=el('button','p','Importar');
+ib.onclick=async function(){ib.disabled=true;
+try{if(bgDl()&&bgDl().startFg)bgDl().startFg({title:'Baixando do Telegram…'}).catch(function(){});
+var out=await TG().fetch(x.key,x.id,{onProgress:function(d,t){ib.textContent=t?Math.round(d*100/t)+'%':fmtMB(d)}});
+var f=await asComic(out.blob,out.name||x.name);
+var rr=await impOne(f);
+if(bgDl()&&bgDl().stopFg)bgDl().stopFg().catch(function(){});
+ib.textContent=rr<0?'Já estava na biblioteca':'Importado ✓';
+toast(rr<0?'Essa edição já estava na biblioteca':'Edição importada');renderLib()}
+catch(err){if(bgDl()&&bgDl().stopFg)bgDl().stopFg().catch(function(){});
+ib.disabled=false;ib.textContent='Importar';toast('Erro: '+((err&&err.message)||err))}};
+row.appendChild(ib);_fr.appendChild(row)})}
+_fb.textContent='🔎 Buscar as que faltam no Telegram';
+if(!found)_fr.appendChild(el('p','sub','Não achei essas edições nos seus canais do Telegram.'))}
+catch(err){_fb.textContent='🔎 Buscar as que faltam no Telegram';
+_fr.appendChild(el('p','sub','Erro: '+((err&&err.message)||err)))}
+_fb.disabled=false};
+gc.appendChild(_fb);gc.appendChild(_fr);
 body.appendChild(gc)}}
 rows(body,items,by==='a',renderLib);return}
 var sm=stMap(),sc={lido:0,lendo:0,pausado:0,desistido:0};recs.forEach(function(r){if(sc[sm[r.id]]!=null)sc[sm[r.id]]++});
