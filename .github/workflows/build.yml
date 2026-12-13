@@ -1,6 +1,12 @@
 name: Gerar APK
 on:
   workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão para lançar como release (ex.: 1.1). Vazio = só build de teste, sem release."
+        type: string
+        required: false
+        default: ""
   push:
     branches: [main]
 permissions:
@@ -8,6 +14,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VERSAO: ${{ inputs.versao }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,11 +46,13 @@ jobs:
           cp node_modules/jszip/dist/jszip.min.js www/
           cp node_modules/unrarit/dist/unrarit.umd.js www/ || true
           cp node_modules/@fontsource/bangers/files/bangers-latin-400-normal.woff2 www/bangers.woff2 || true
+          sed -i "s/__VERSAO__/${VERSAO:-teste}/g" www/index.html
+          grep -o "Minhas HQs versão [^<]*" www/index.html | head -1
       - name: Criar o projeto Android
         run: |
           npx cap add android
           npx cap sync android
-                    mkdir -p resources
+          mkdir -p resources
           cp icon-only.png resources/icon.png
           npx -y @capacitor/assets generate --android
           sed -i 's/<manifest /<manifest android:installLocation="auto" /' android/app/src/main/AndroidManifest.xml
@@ -66,11 +76,12 @@ jobs:
               }
           }
           GRADLE
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" app/build.gradle
+          VN="${VERSAO:-1.0}"
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$VN\"/" app/build.gradle
           grep -E "versionCode|versionName" app/build.gradle
           chmod +x gradlew
           ./gradlew assembleDebug
-      - name: Conferir assinatura do APK
+      - name: Conferir assinatura e tamanho do APK
         run: |
           APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
           $APKSIGNER verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | tee cert.txt
@@ -79,12 +90,19 @@ jobs:
           echo "esperado: $EXPECT"
           echo "obtido:   $GOT"
           [ "$EXPECT" = "$GOT" ] || { echo "ERRO: o APK NÃO foi assinado com a chave fixa (debug.keystore)"; exit 1; }
+          SIZE=$(stat -c%s android/app/build/outputs/apk/debug/app-debug.apk)
+          echo "Tamanho do APK: $SIZE bytes"
+          [ "$SIZE" -gt 5500000 ] || { echo "ERRO: APK pequeno demais ($SIZE bytes), parece build antigo/incompleto"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: MinhasHQs-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-      - uses: softprops/action-gh-release@v2
+      - name: Publicar release da versão
+        if: ${{ inputs.versao != '' }}
+        uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-${{ github.run_number }}
-          name: Minhas HQs ${{ github.run_number }}
+          tag_name: v${{ inputs.versao }}
+          name: Minhas HQs ${{ inputs.versao }}
+          body: |
+            Versão ${{ inputs.versao }} do Minhas HQs.
           files: android/app/build/outputs/apk/debug/app-debug.apk
