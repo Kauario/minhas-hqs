@@ -8,3 +8,6 @@ android/
 node_modules/
 *.apk
 cert.txt
+
+# Chave de assinatura: fica nos GitHub Secrets, nunca no repo
+debug.keystore
