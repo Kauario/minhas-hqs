@@ -34,7 +34,7 @@ jobs:
       - name: Montar a pasta www
         run: |
           mkdir -p www
-          cp index.html hqtg-adapter.js www/
+          cp index.html hqtg-adapter.js page-navigator.js status-manager.js zip-comic-extractor.js status-borders.css www/
           cp node_modules/jszip/dist/jszip.min.js www/
           cp node_modules/unrarit/dist/unrarit.umd.js www/ || true
           cp node_modules/@fontsource/bangers/files/bangers-latin-400-normal.woff2 www/bangers.woff2 || true
