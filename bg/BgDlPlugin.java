@@ -4,6 +4,8 @@ import android.content.Context;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Environment;
+import android.content.Intent;
+import android.os.Build;
 import android.util.Base64;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -82,6 +84,21 @@ public class BgDlPlugin extends Plugin {
       ret.put("size", size);
       call.resolve(ret);
     } catch (Exception e) { call.reject(e.getMessage()); }
+  }
+  @PluginMethod
+  public void startFg(PluginCall call) {
+    try {
+      Intent i = new Intent(getContext(), FgService.class);
+      i.putExtra("title", call.getString("title", "Baixando quadrinhos…"));
+      if (Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(i);
+      else getContext().startService(i);
+    } catch (Exception e) {}
+    call.resolve();
+  }
+  @PluginMethod
+  public void stopFg(PluginCall call) {
+    try { getContext().stopService(new Intent(getContext(), FgService.class)); } catch (Exception e) {}
+    call.resolve();
   }
   @PluginMethod
   public void remove(PluginCall call) {
