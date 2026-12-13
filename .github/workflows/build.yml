@@ -61,6 +61,8 @@ jobs:
       - name: Compilar o APK
         run: |
           cd android
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;35.0.0" "platforms;android-35" > /dev/null || true
+          ls $ANDROID_HOME/build-tools
           cp ../debug.keystore app/debug.keystore
           cat >> app/build.gradle <<'GRADLE'
 
