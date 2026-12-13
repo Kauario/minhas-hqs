@@ -569,9 +569,43 @@ $('wipe').onclick=function(){var b=this;if(b.dataset.s){try{localStorage.removeI
 $('wipeNo').onclick=function(){var b=$('wipe');b.dataset.s='';b.textContent='Apagar toda a biblioteca';this.style.display='none'};
 $('fileDrv').onchange=function(e){var fs=Array.prototype.slice.call(e.target.files);e.target.value='';if(fs.length)impFiles(fs,$('drvSt'))};
 function directUrl(u){var m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/open\?id=([\w-]+)/);return m?'https://drive.google.com/uc?export=download&id='+m[1]:u}
+function bgDl(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.BgDl}
+async function bgDownload(du,u,st,tag){
+var P=bgDl(),pend={};try{pend=JSON.parse(localStorage.getItem('hq:bgdl')||'{}')}catch(e){}
+var nm;try{nm=decodeURIComponent(du.split('?')[0].split('/').pop())||'arquivo.cbz'}catch(e){nm='arquivo.cbz'}
+if(!/\.(cbz|cbr|zip|rar)$/i.test(nm))nm+='.cbz';
+var id=pend[u];
+if(id!=null){var s0=await P.status({id:id}).catch(function(){return null});
+if(!s0||s0.state==='gone'||s0.state==='failed'){delete pend[u];id=null}}
+if(id==null){var r=await P.start({url:du,name:nm});id=r.id;pend[u]=id;
+try{localStorage.setItem('hq:bgdl',JSON.stringify(pend))}catch(e){}}
+st.textContent=tag+'em segundo plano…';
+for(;;){var s1=await P.status({id:id});
+if(s1.state==='done')break;
+if(s1.state==='failed'||s1.state==='gone'){delete pend[u];
+try{localStorage.setItem('hq:bgdl',JSON.stringify(pend))}catch(e){}
+throw new Error('o download falhou (código '+(s1.reason||'?')+')')}
+st.textContent=tag+(s1.total>0?Math.round(s1.done*100/s1.total)+'%':'em segundo plano…');
+await sleep(900)}
+var parts=[],off=0,CH=2097152;
+for(;;){var c=await P.read({id:id,offset:off,length:CH});
+if(!c.data)break;
+var bin=atob(c.data),arr=new Uint8Array(bin.length);
+for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+parts.push(arr);off+=arr.length;
+if(off>1073741824){await P.remove({id:id});throw new Error('arquivo maior que 1 GB')}
+if(off>=c.size)break}
+await P.remove({id:id});delete pend[u];
+try{localStorage.setItem('hq:bgdl',JSON.stringify(pend))}catch(e){}
+var b=new Blob(parts),h=new Uint8Array(await b.slice(0,4).arrayBuffer()),
+rar=h[0]===0x52&&h[1]===0x61&&h[2]===0x72,zip=h[0]===0x50&&h[1]===0x4B;
+if(!rar&&!zip)throw new Error('não é um arquivo CBZ ou CBR');
+var n=nm;if(!/\.(cbz|cbr)$/i.test(n))n=n.replace(/\.(zip|rar)$/i,'')+(rar?'.cbr':'.cbz');
+return new File([b],n)}
 async function getLink(u,st,tag){
 if(tgParse(u))return tgGet(u,st,tag);
 var du=directUrl(u);if(!/^https:\/\//i.test(du))throw new Error('use um link https://');
+if(bgDl())return bgDownload(du,u,st,tag);
 var r=await fetch(du);if(!r.ok)throw new Error('o site respondeu '+r.status);
 var len=+r.headers.get('content-length')||0,parts=[],got=0,rs=r.body&&r.body.getReader(),MAXDL=1073741824;
 if(len>MAXDL)throw new Error('arquivo maior que 1 GB');
@@ -608,7 +642,7 @@ var cb=$('lnkCancel');if(cb)cb.style.display='inline-block';
 for(var i=0;i<lnkQueue.length;i++){var it=lnkQueue[i];
 if(it.status!=='espera')continue;
 if(lnkCancel){it.state='Cancelado';it.status='erro';continue}
-it.status='baixando';it.state='Baixando…';lnkRender();
+it.status='baixando';it.state=bgDl()&&!tgParse(it.url)?'Baixando em segundo plano — pode sair do app':'Baixando…';lnkRender();
 try{var fakeSt={};Object.defineProperty(fakeSt,'textContent',{set:function(v){it.state=v;lnkRender()}});
 var gf=await getLink(it.url,fakeSt,'Baixando… ');
 it.name=gf.name;
