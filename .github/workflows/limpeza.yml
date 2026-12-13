@@ -1,0 +1,75 @@
+name: Limpeza de releases
+on:
+  workflow_dispatch:
+    inputs:
+      executar:
+        description: "Marque para executar de verdade. Sem marcar, só simula e lista o que faria."
+        type: boolean
+        default: false
+permissions:
+  contents: write
+jobs:
+  limpar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EXECUTAR: ${{ inputs.executar }}
+    steps:
+      - name: Reorganizar releases em versoes 0.1 a 1.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          # tag atual -> versao nova (blocos de atualizacao)
+          declare -A VER=(
+            [apk-42]=0.1
+            [apk-52]=0.2
+            [apk-55]=0.3
+            [apk-66]=0.4
+            [apk-68]=0.5
+            [apk-71]=0.6
+            [apk-75]=0.7
+            [apk-84]=0.8
+            [apk-99]=0.9
+            [apk-113]=1.0
+          )
+          declare -A NOTAS=(
+            [0.1]="Leitor de quadrinhos original, antes da integracao dos modulos."
+            [0.2]="Modulos integrados: status de leitura (lido/lendo/pausado/desistido), navegador de paginas e importacao de ZIP com CBZ/CBR."
+            [0.3]="Auditoria de seguranca aplicada, melhorias de UX (areas de toque, legibilidade) e icone do app no build."
+            [0.4]="ComicInfo.xml, deteccao de duplicados, filtro por status, progresso por pasta, pagina dupla e leitura guiada estabilizada."
+            [0.5]="Experiencia estilo streaming da propria colecao: tela inicial com Continuar lendo, pagina da serie, proxima edicao automatica, trilhas de leitura e mapa de lacunas."
+            [0.6]="Reorganizacao do layout e identidade visual Banca de Domingo."
+            [0.7]="Traducao no leitor (prototipo online): OCR no aparelho e legenda traduzida, ingles/espanhol/japones <-> portugues."
+            [0.8]="Traducao em modo legenda: toque num balao e a traducao aparece como legenda amarela na parte inferior."
+            [0.9]="Delimitacao de baloes por quadros com modelo de segmentacao e OCR por recorte ampliado ao tocar no balao."
+            [1.0]="Separacao de baloes fundidos e filtro de ruido da arte na traducao; um balao, um contorno."
+          )
+          mapfile -t TODAS < <(gh release list --repo "$GITHUB_REPOSITORY" --limit 300 --json tagName -q '.[].tagName')
+          echo "Releases encontradas: ${#TODAS[@]}"
+          # seguranca: todas as que ficam precisam existir antes de apagar qualquer uma
+          for tag in "${!VER[@]}"; do
+            printf '%s\n' "${TODAS[@]}" | grep -qx "$tag" || { echo "ERRO: $tag nao encontrada, abortando sem apagar nada."; exit 1; }
+          done
+          echo "Modo: $([ "$EXECUTAR" = "true" ] && echo EXECUTAR || echo SIMULACAO)"
+          for tag in "${TODAS[@]}"; do
+            if [[ -v VER[$tag] ]]; then
+              echo "MANTER  $tag -> v${VER[$tag]}"
+            else
+              echo "APAGAR  $tag"
+              if [ "$EXECUTAR" = "true" ]; then
+                gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+              fi
+            fi
+          done
+          # renomeia as que ficaram (tag e titulo) e marca a 1.0 como latest
+          for tag in apk-42 apk-52 apk-55 apk-66 apk-68 apk-71 apk-75 apk-84 apk-99 apk-113; do
+            v="${VER[$tag]}"
+            echo "RENOMEAR $tag -> v$v (Minhas HQs $v)"
+            if [ "$EXECUTAR" = "true" ]; then
+              latest=false; [ "$v" = "1.0" ] && latest=true
+              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" \
+                --tag "v$v" --title "Minhas HQs $v" \
+                --notes "${NOTAS[$v]}" --latest=$latest
+            fi
+          done
+          echo "Fim. Restantes esperadas: 10 (v0.1 a v1.0)."
