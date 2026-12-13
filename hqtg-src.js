@@ -2,12 +2,20 @@ import './shim.js';
 import { TelegramClient, Api } from 'telegram';
 import { StringSession } from 'telegram/sessions';
 import { Preferences } from '@capacitor/preferences';
+import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 import bigInt from 'big-integer';
 
 const K = { id: 'tg_api_id', hash: 'tg_api_hash', ses: 'tg_session' };
-const get = async (k) => (await Preferences.get({ key: k })).value;
-const put = (k, v) => Preferences.set({ key: k, value: String(v) });
-const del = (k) => Preferences.remove({ key: k });
+// Credenciais e sessao em armazenamento seguro (Android Keystore).
+// Migra valores antigos em texto puro (Preferences) na primeira leitura.
+const get = async (k) => {
+  try { const v = await SecureStorage.get(k); if (v != null) return v; } catch (e) {}
+  const old = (await Preferences.get({ key: k })).value;
+  if (old != null) { try { await SecureStorage.set(k, old); await Preferences.remove({ key: k }); } catch (e) {} }
+  return old;
+};
+const put = async (k, v) => { await SecureStorage.set(k, String(v)); try { await Preferences.remove({ key: k }); } catch (e) {} };
+const del = async (k) => { try { await SecureStorage.remove(k); } catch (e) {} try { await Preferences.remove({ key: k }); } catch (e) {} };
 
 let client = null, creds = null, pend = null;
 
