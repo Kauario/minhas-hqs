@@ -30,9 +30,6 @@ if(verCmp(v,APPV)>0){st.textContent='Nova versão: '+v+' (você está na '+APPV+
 st.style.textDecoration='underline';st.onclick=function(){if(asset)window.open(asset.browser_download_url,'_blank')}}
 else st.textContent='Você já está na mais recente ('+APPV+').';
 }catch(e){st.textContent='Não consegui verificar. Tente de novo.'}};
-var _bg=$('bgDlT');if(_bg){_bg.checked=S.bgdl!==false;
-_bg.onchange=function(){S.bgdl=_bg.checked;apply();
-toast(S.bgdl?'Downloads em segundo plano ativados':'Downloads só com o app aberto')}}
 var _cv=$('cvKey');if(_cv){_cv.value=cvKey();
 _cv.onchange=function(){try{localStorage.setItem('hq:cvkey',_cv.value.trim())}catch(e){}
 toast(_cv.value.trim()?'Chave do Comic Vine salva neste aparelho':'Chave removida')}}
@@ -58,6 +55,9 @@ seg('sBr',[[100,'100%'],[80,'80%'],[60,'60%']],'br');
 seg('sNav',[['b','Embaixo'],['t','Em cima']],'nav');
 seg('sAbk',[[false,'Desligado'],[true,'Ligado']],'abk');
 swatches();apply();
+var _bg=$('bgDlT');if(_bg){_bg.checked=S.bgdl!==false;
+_bg.onchange=function(){S.bgdl=_bg.checked;apply();
+toast(S.bgdl?'Downloads em segundo plano ativados':'Downloads só com o app aberto')}}
 function db(){return new Promise(function(res,rej){var r=indexedDB.open('hq',1);r.onupgradeneeded=function(){r.result.createObjectStore('c',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
 function tx(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('c',mode),q=fn(t.objectStore('c'));t.oncomplete=function(){res(q&&q.result)};t.onerror=function(){rej(t.error)}})})}
 var all=function(){return tx('readonly',function(s){return s.getAll()})};
