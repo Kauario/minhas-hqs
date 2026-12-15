@@ -348,7 +348,7 @@ items:list.map(function(r){return{id:r.id,kind:r.arcNum?'e':'c'}})};
 homeView={type:'edit'};show('home',true);homeView={type:'edit'};renderHome()};
 if(k!=='Edições avulsas')body.appendChild(_tb);
 rows(body,list,by!=='t',renderLib)})}
-else if(items.length>1||by!=='t')rows(body,items,by!=='t',renderLib);
+else rows(body,items,by!=='t',renderLib);
 return}
 var sm=stMap(),sc={lido:0,lendo:0,pausado:0,desistido:0};recs.forEach(function(r){if(sc[sm[r.id]]!=null)sc[sm[r.id]]++});
 var shown=flt==='todos'?recs:recs.filter(function(r){return (sm[r.id]||'nenhum')===flt});
