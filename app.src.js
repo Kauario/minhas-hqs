@@ -162,24 +162,28 @@ async function saveRec(file,m,info){var r={id:Date.now().toString(36)+Math.rando
 var pend=null;
 $('fileCad').onchange=function(e){var f=e.target.files[0];e.target.value='';if(f)cadAdd(f)};
 var cadQ=[],cadBusy=false;
+function arcDoZip(nome){var g=guess(nome);return g.arc||g.title||nome.replace(/\.(zip|rar)$/i,'')}
 function cadAdd(f){if(pend||cadBusy){cadQ.push(f);toast('Na fila do Adicionar: '+cadQ.length)}else cadLoad(f)}
 function cadNext(){var f=cadQ.shift();if(f)cadLoad(f)}
 async function cadLoad(f){cadBusy=true;
 $('cadSt').textContent='Analisando o arquivo…';$('cadForm').style.display='none';
 try{var info=await analyze(f);
 if(await isDup(info.hash)){pend=null;$('cadSt').textContent='Este arquivo já está na biblioteca.';toast('Já está na biblioteca');return}
-var g=mergeMeta(guess(f.name),info.meta);pend={f:f,info:info};
+var g=mergeMeta(guess(f.name),info.meta);if(f._arc){g.arc=f._arc;g.arcSrc='zip'}pend={f:f,info:info,g:g};
 $('fT').value=g.title;$('fV').value=g.volume;$('fC').value=g.chapter;$('fA').value=g.author;
 $('cadCover').src=info.cover;$('cadInfo').textContent=f.name+' · '+info.pages+' páginas'+(info.meta?' · dados preenchidos pelo ComicInfo.xml':'');
 $('cadForm').style.display='block';$('cadSt').textContent='Arquivo compatível.'}
 catch(err){var inner=null;if(window.HQZip){try{inner=await window.HQZip.extractComicsFromZip(f)}catch(e2){}}
-if(inner&&inner.length){toast(inner.length+(inner.length>1?' quadrinhos dentro do ZIP':' quadrinho dentro do ZIP'));inner.slice(1).forEach(cadAdd);cadBusy=false;return cadLoad(inner[0])}
+if(inner&&inner.length){var _az=arcDoZip(f.name);
+inner.forEach(function(c){c._arc=_az});
+toast(inner.length+' quadrinhos do ZIP · arco "'+_az+'"');
+inner.slice(1).forEach(cadAdd);cadBusy=false;return cadLoad(inner[0])}
 pend=null;$('cadSt').textContent=err.message;toast('Não compatível: '+f.name)}
 finally{cadBusy=false}
 if(!pend)cadNext()}
 $('cadCancel').onclick=function(){pend=null;$('cadForm').style.display='none';$('cadSt').textContent='Nenhum arquivo escolhido.';cadNext()};
 $('cadSave').onclick=async function(){if(!pend||this.disabled)return;this.disabled=true;
-try{await saveRec(pend.f,{title:$('fT').value.trim(),volume:$('fV').value.trim(),chapter:$('fC').value.trim(),author:$('fA').value.trim()},pend.info);
+try{await saveRec(pend.f,Object.assign({},pend.g,{title:$('fT').value.trim(),volume:$('fV').value.trim(),chapter:$('fC').value.trim(),author:$('fA').value.trim()}),pend.info);
 pend=null;$('cadForm').style.display='none';$('cadSt').textContent='Salvo. Escolha outro arquivo para continuar.';toast('Salvo na biblioteca');cadNext()}
 catch(err){$('cadSt').textContent='Não foi possível salvar neste navegador.'}
 finally{this.disabled=false}};
@@ -723,7 +727,10 @@ if(!/\.(cbz|cbr)$/i.test(n))n=n.replace(/\.(zip|rar)$/i,'')+(rar?'.cbr':'.cbz');
 return new File([b],n)}
 async function impOne(f){try{var info=await analyze(f);if(await isDup(info.hash))return -1;await saveRec(f,mergeMeta(guess(f.name),info.meta),info);return 1}catch(err){
 if(window.HQZip){try{var inner=await window.HQZip.extractComicsFromZip(f),ok=0;
-for(var j=0;j<inner.length;j++){try{var ii=await analyze(inner[j]);if(await isDup(ii.hash))continue;await saveRec(inner[j],mergeMeta(guess(inner[j].name),ii.meta),ii);ok++}catch(e2){}}
+var _az2=arcDoZip(f.name);
+for(var j=0;j<inner.length;j++){try{var ii=await analyze(inner[j]);if(await isDup(ii.hash))continue;
+var mm=mergeMeta(guess(inner[j].name),ii.meta);mm.arc=_az2;mm.arcSrc='zip';
+await saveRec(inner[j],mm,ii);ok++}catch(e2){}}
 if(ok)return ok}catch(e3){}}
 throw err}}
 async function impFiles(fs,st){var ok=0,bad=[],dup=0;
