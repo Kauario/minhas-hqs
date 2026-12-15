@@ -43,7 +43,8 @@ jobs:
           cp node_modules/jszip/dist/jszip.min.js www/
           cp node_modules/unrarit/dist/unrarit.umd.js www/ || true
           cp node_modules/@fontsource/bangers/files/bangers-latin-400-normal.woff2 www/bangers.woff2 || true
-          npx terser app.src.js --compress passes=3 --mangle -o www/app.js
+          python3 -c "s=open('app.src.js').read();r=open('regras.src.js').read();i=s.rfind('})();');open('/tmp/app-all.js','w').write(s[:i]+r+s[i:])"
+          npx terser /tmp/app-all.js --compress passes=3 --mangle -o www/app.js
           node --check www/app.js
           sed -i "s/__VERSAO__/${VERSAO:-teste}/g" www/index.html www/app.js
           grep -o "Minhas HQs versão [^<]*" www/index.html | head -1
