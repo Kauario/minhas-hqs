@@ -209,15 +209,12 @@ toast(x==='nenhum'?'Status removido':'Status: '+stLabel(x));after()}}}))}},
 {label:isFav(r.id)?'★ Na minha lista':'☆ Adicionar à minha lista',sub:'Fileira Minha lista',fn:function(){toast(toggleFav(r.id)?'Adicionado à minha lista':'Tirado da minha lista');after()}},
 {label:'Editar dados',sub:'Título, volume, capítulo e autor',fn:function(){
 openEd({head:'Editar HQ',tf:true,title:r.title,author:r.author||'',volume:r.volume,chapter:r.chapter,vc:true,arc:r.arc||'',arcNum:r.arcNum||'',
-save:async function(v){var _oldT=r.title;r.title=v.title||'Sem título';r.author=v.author;r.volume=v.volume;r.chapter=v.chapter;
+save:async function(v){var _oldT=r.title,_old={arc:r.arc||'',arcNum:r.arcNum||'',chapter:r.chapter||''};r.title=v.title||'Sem título';r.author=v.author;r.volume=v.volume;r.chapter=v.chapter;
 var arcChanged=v.arc!==(r.arc||'');r.arc=v.arc;r.arcNum=v.arcNum;
 if(arcChanged){r.arcSrc=v.arc?'manual':'';r.arcConf=v.arc?1:0}
-await put(r);autoBk();after();offerTitleRule(_oldT,r.title,r.id,after);
-if(arcChanged&&v.arc){var recs2=await all();
-var viz=recs2.filter(function(x){return x.id!==r.id&&norm(x.title)===norm(r.title)&&!x.arc});
-if(viz.length)openMenu('Aplicar o arco "'+v.arc+'" também às '+viz.length+' edição(ões) da série sem arco?',[
-{label:'Aplicar a todas',fn:async function(){for(var k=0;k<viz.length;k++){viz[k].arc=v.arc;viz[k].arcSrc='manual';viz[k].arcConf=1;await put(viz[k])}autoBk();toast('Arco aplicado');after()}},
-{label:'Só nesta edição'}])}}})}},
+await put(r);autoBk();after();
+var _tr=titleRule(_oldT,r.title);
+if(_tr)offerTitleRule(_oldT,r.title,r.id,after);else offerFieldRules(r,_old,after)}})}},
 {label:'Excluir HQ',sub:'Apaga arquivo e progresso',danger:true,fn:function(){
 openMenu('Excluir '+label(r,true)+'?',[
 {label:'Sim, excluir',danger:true,fn:function(){stSet(r.id,'nenhum');
@@ -464,30 +461,6 @@ if(anyStatus||(st!=='lido'&&st!=='desistido'))return{entry:e,rec:r,idx:i}}return
 function trailStats(t,map,sm){var ex=t.items.filter(function(e){return map[e.id]}),done=ex.filter(function(e){return sm[e.id]==='lido'}).length;
 var pct=ex.length?Math.round(100*ex.reduce(function(a,e){return a+frac(map[e.id],sm)},0)/ex.length):0;
 return{total:t.items.length,existing:ex.length,done:done,pct:pct,next:trailNext(t,map,sm)}}
-function titleRule(oldT,newT){
-if(!oldT||oldT===newT)return null;
-var pre=0;while(pre<oldT.length&&pre<newT.length&&oldT[pre]===newT[pre])pre++;
-var suf=0;while(suf<oldT.length-pre&&suf<newT.length-pre&&
-oldT[oldT.length-1-suf]===newT[newT.length-1-suf])suf++;
-var from=oldT.slice(pre,oldT.length-suf),to=newT.slice(pre,newT.length-suf);
-if(from.length<2)return null;
-return{from:from,to:to}}
-async function offerTitleRule(oldT,newT,selfId,after){
-var rule=titleRule(oldT,newT);if(!rule)return;
-var recs=await all();
-var cand=recs.filter(function(x){return x.id!==selfId&&x.title.indexOf(rule.from)>-1});
-if(!cand.length)return;
-var ex=cand.slice(0,3).map(function(x){return x.title+' → '+x.title.split(rule.from).join(rule.to)}).join(' · ');
-openMenu('Trocar "'+rule.from+'" por "'+rule.to+'" em '+cand.length+' outra(s)?',
-[{label:'Aplicar em todas',sub:ex,fn:async function(){
-var undo=cand.map(function(x){return{id:x.id,title:x.title}});
-for(var k=0;k<cand.length;k++){cand[k].title=cand[k].title.split(rule.from).join(rule.to);await put(cand[k])}
-autoBk();toast('Títulos atualizados');after();
-openMenu('Desfazer?',[{label:'Desfazer em lote',fn:async function(){
-var recs2=await all(),map={};recs2.forEach(function(x){map[x.id]=x});
-for(var k=0;k<undo.length;k++){var q=map[undo[k].id];if(q){q.title=undo[k].title;await put(q)}}
-autoBk();toast('Alteração desfeita');after()}},{label:'Manter assim'}])}},
-{label:'Só nesta'}])}
 function arcGaps(items){var have={},total=0;
 items.forEach(function(r){var n=parseInt(r.arcNum,10);if(n>0)have[n]=1;
 var t=parseInt(r.arcTotal,10);if(t>total)total=t});
