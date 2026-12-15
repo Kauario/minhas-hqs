@@ -275,6 +275,14 @@ opts.push({label:'Ver no site oficial da Marvel',sub:'Busca no marvel.com',fn:fu
 window.open('https://www.marvel.com/search?query='+encodeURIComponent(t0),'_blank')}})}
 opts.push({label:'Editar pasta',sub:by==='t'?'Renomear série/autor':'Trocar o autor',fn:function(){
 openEd({head:'Editar pasta',tf:by==='t',title:t0,author:a0,vc:false,save:async function(v){for(var k=0;k<items.length;k++){var q=items[k];if(by==='t'&&v.title&&v.title!==t0)q.title=v.title;if(v.author!==a0)q.author=v.author;await put(q)}folder=null;autoBk();renderLib()}})}});
+opts.push({label:'Excluir pasta inteira',sub:'Apaga as '+items.length+' edição(ões) e o progresso',danger:true,fn:function(){
+openMenu('Excluir "'+name(items[0])+'" e suas '+items.length+' edição(ões)?',[
+{label:'Sim, excluir tudo',danger:true,fn:async function(){
+for(var k=0;k<items.length;k++){var q=items[k];stSet(q.id,'nenhum');
+try{localStorage.removeItem('hq:pos:'+q.id);localStorage.removeItem('hq:fi:'+q.id);localStorage.removeItem('hq:at:'+q.id)}catch(e2){}
+await del(q.id)}
+folder=null;autoBk();toast('Pasta excluída');renderLib()}},
+{label:'Cancelar'}])}});
 openMenu(name(items[0]),opts)};body.appendChild(ef);
 if(by==='t'){var sm2=stMap(),pct2=Math.round(100*items.reduce(function(a,r){return a+frac(r,sm2)},0)/items.length);
 var nx=nextToRead(items,sm2),hero=el('div','hero shero');
