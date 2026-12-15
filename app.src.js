@@ -5,7 +5,7 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 var TABS=[['home','⌂','Início'],['lib','▤','Biblioteca'],['add','+','Adicionar']];
 var curTab='home';var nav=$('tabs');
 TABS.forEach(function(t){var b=el('button');b.setAttribute('role','tab');b.id='t-'+t[0];var i=el('i',null,t[1]);b.appendChild(i);b.appendChild(el('span',null,t[2]));b.onclick=function(){show(t[0])};nav.appendChild(b)});
-function show(id,keep){if(id==='cad'||id==='drv')id='add';if(id==='sea')id='lib';curTab=id;
+function show(id,keep){if(id==='cad'||id==='drv')id='add';if(id==='sea')id='lib';curTab=id;libGen++;homeGen++;tgGen++;
 TABS.forEach(function(t){$('p-'+t[0]).classList.toggle('on',t[0]===id);$('t-'+t[0]).setAttribute('aria-selected',t[0]===id)});
 $('p-set').classList.toggle('on',id==='set');window.scrollTo(0,0);
 if(id==='home'){homeView=null;renderHome()}if(id==='lib'){if(!keep)folder=null;renderLib()}
@@ -13,7 +13,7 @@ if(id==='set')storInfo();if(id==='add')tgRender()}
 function openMenu(title,items){$('menuT').textContent=title;var b=$('menuB');b.textContent='';
 items.forEach(function(it){var x=el('button','mi'+(it.danger?' danger':''));x.appendChild(el('span',null,it.label));
 if(it.sub)x.appendChild(el('small',null,it.sub));
-x.onclick=function(){closeMenu();if(it.fn)it.fn()};b.appendChild(x)});
+x.onclick=function(){if(x.disabled)return;x.disabled=true;closeMenu();if(it.fn)it.fn()};b.appendChild(x)});
 $('menu').classList.add('on')}
 function closeMenu(){$('menu').classList.remove('on')}
 $('menuX').onclick=closeMenu;
@@ -248,9 +248,11 @@ else duvidas.push(sr.title);
 await new Promise(function(res){setTimeout(res,350)})}
 st.textContent=ok+' série(s) completada(s) automaticamente.'+
 (duvidas.length?' Para revisar na página da série (Buscar metadados): '+duvidas.join(', ')+'.':'')}
+var libGen=0;
 async function renderLib(){
-var body=$('libBody');body.textContent='';
-var recs;try{recs=await all()}catch(e){body.appendChild(el('p','sub','O armazenamento está indisponível neste navegador.'));return}
+var _g=++libGen,body=$('libBody');
+var recs;try{recs=await all()}catch(e){if(_g!==libGen)return;body.textContent='';body.appendChild(el('p','sub','O armazenamento está indisponível neste navegador.'));return}
+if(_g!==libGen)return;body.textContent='';
 if(!recs.length){$('libFlt').style.display='none';$('res').style.display='none';body.style.display='block';$('libSub').textContent='Nada por aqui ainda.';var b=el('button','p','Adicionar a primeira HQ');b.onclick=function(){show('add')};body.appendChild(b);return}
 if(!folder&&$('q').value.trim()){$('libFlt').style.display='none';body.style.display='none';$('res').style.display='block';
 $('libSub').textContent='Resultados da busca. Apague o texto para voltar às séries.';renderSea(recs);return}
@@ -540,9 +542,11 @@ b.onclick=function(){if(idx>=0)d.items.splice(idx,1);else d.items.push({id:r.id,
 list.appendChild(b)})});
 if(!list.children.length)list.appendChild(el('p','sub','Nada encontrado para essa busca.'))}
 q.oninput=refreshList;refreshSel();refreshList()}
+var homeGen=0;
 async function renderHome(){
-var body=$('homeBody');if(!body)return;body.textContent='';
-var recs;try{recs=await all()}catch(e){body.appendChild(el('p','sub','O armazenamento está indisponível neste navegador.'));return}
+var _g=++homeGen,body=$('homeBody');if(!body)return;
+var recs;try{recs=await all()}catch(e){if(_g!==homeGen)return;body.textContent='';body.appendChild(el('p','sub','O armazenamento está indisponível neste navegador.'));return}
+if(_g!==homeGen)return;body.textContent='';
 if(homeView&&homeView.type==='edit'&&trailDraft){renderTrailEdit(body,recs,stMap());return}
 if(homeView&&homeView.type==='trail'){var tr=trailById(homeView.id);
 if(tr){renderTrailPage(body,tr,recs,stMap());return}homeView=null}
@@ -725,9 +729,11 @@ await sleep(1200);return asComic(out.blob,out.name)}
 function tgStage(x){['C','P','K','W','L'].forEach(function(k){$('tg'+k).style.display=({C:'creds',P:'phone',K:'code',W:'pass',L:'in'})[k]===x?'block':'none'});
 $('tgSt').textContent=({creds:'Passo 1 de 3 · dados do aplicativo',phone:'Passo 2 de 3 · seu número',code:'Passo 3 de 3 · código',pass:'Verificação em duas etapas',in:'Conectado ao Telegram.'})[x]||''}
 var TGL=null;function loadTG(){if(window.HQTG)return Promise.resolve();return TGL||(TGL=new Promise(function(res){var s=document.createElement('script');s.src='hqtg-adapter.js';s.onload=res;s.onerror=function(){TGL=null;res()};document.head.appendChild(s)}))}
-async function tgRender(){$('tgEr').textContent='';await loadTG();var T=TG();
+var tgGen=0;
+async function tgRender(){var _g=++tgGen;$('tgEr').textContent='';await loadTG();if(_g!==tgGen)return;var T=TG();
 if(!T){tgStage('');$('tgSt').textContent='O cliente do Telegram não está nesta versão. Ele entra ao gerar o APK.';return}
 var s={};try{s=(await Promise.race([T.state(),new Promise(function(r){setTimeout(function(){r({})},8000)})]))||{}}catch(e){}
+if(_g!==tgGen)return;
 tgStage(s.loggedIn?'in':s.hasCreds?'phone':'creds')}
 async function tgRun(f){$('tgEr').textContent='';try{await f()}catch(err){$('tgEr').textContent='Erro: '+((err&&err.message)||err)}}
 $('tgCs').onclick=function(){tgRun(async function(){var id=parseInt($('tgId').value,10),h=$('tgHash').value.trim();if(!id||!h)throw new Error('preencha api_id e api_hash');await TG().init({apiId:id,apiHash:h});$('tgHash').value='';tgStage('phone')})};
@@ -777,7 +783,10 @@ window.__hqGoToPage=function(i){if(gm)step(i>cur?1:-1);else{var d=i-cur;if(d)tur
 function navRender(){if(window.HQNav)window.HQNav.render()}
 function pos(set){try{if(set!=null)localStorage.setItem('hq:pos:'+rid,set);else return parseInt(localStorage.getItem('hq:pos:'+rid),10)}catch(e){}}
 function dropCache(keep){Object.keys(cache).forEach(function(k){if(keep==null||Math.abs(k-keep)>3){var p=cache[k];delete cache[k];p.then(function(u){URL.revokeObjectURL(u)},function(){})}})}
-async function openReader(r,trailId){rid=r.id;curRec=r;nextRec=null;curTrailId=trailId||'';hideNextUp(false);
+var rdOpenAt=0,rdOpenId='';
+async function openReader(r,trailId){
+if(rdOpenId===r.id&&Date.now()-rdOpenAt<900)return;
+rdOpenId=r.id;rdOpenAt=Date.now();rid=r.id;curRec=r;nextRec=null;curTrailId=trailId||'';hideNextUp(false);
 try{localStorage.setItem('hq:last',r.id);localStorage.setItem('hq:at:'+r.id,String(Date.now()));
 var h=contHide().filter(function(x){return x!==r.id});localStorage.setItem('hq:contHide',JSON.stringify(h))}catch(e){}
 all().then(function(recs){var map=recMapOf(recs);
