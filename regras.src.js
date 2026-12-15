@@ -7,6 +7,23 @@ var from=oldT.slice(pre,oldT.length-suf),to=newT.slice(pre,newT.length-suf);
 if(from.length<2)return null;
 return{from:from,to:to}}
 async function offerTitleRule(oldT,newT,selfId,after){
+if(padraoOrdem(oldT)){
+var recs0=await all();
+var cand0=recs0.filter(function(x){return x.id!==selfId&&(padraoOrdem(x.title)||padraoOrdem(x.fname))});
+if(cand0.length){openMenu('Reconheci o padrão "número + título + capítulo + HQBR" em '+cand0.length+' outra(s). Reorganizar todas?',
+[{label:'Reorganizar todas',sub:'Título limpo, capítulo e ordem de leitura preenchidos',fn:async function(){
+var undo0=cand0.map(function(x){return{id:x.id,title:x.title,chapter:x.chapter,arcNum:x.arcNum,author:x.author,year:x.year}});
+for(var k=0;k<cand0.length;k++){var x=cand0[k],po=padraoOrdem(x.title)||padraoOrdem(x.fname);
+x.title=po.title;if(!x.chapter)x.chapter=po.chapter;if(!x.arcNum)x.arcNum=po.ordem;
+var dm=String(x.author||'').match(/^(\d{2})-(\d{4})$/);
+if(dm){if(!x.year)x.year=dm[2];x.author=''}
+await put(x)}
+autoBk();toast('Biblioteca reorganizada');after();
+openMenu('Desfazer?',[{label:'Desfazer em lote',fn:async function(){
+var recs2=await all(),map={};recs2.forEach(function(x){map[x.id]=x});
+for(var k=0;k<undo0.length;k++){var q=map[undo0[k].id];if(q){Object.assign(q,undo0[k]);await put(q)}}
+autoBk();toast('Desfeito');after()}},{label:'Manter assim'}])}},
+{label:'Só nesta'}]);return}}
 var rule=titleRule(oldT,newT);if(!rule)return;
 var recs=await all();
 var cand=recs.filter(function(x){return x.id!==selfId&&x.title.indexOf(rule.from)>-1});
