@@ -223,64 +223,6 @@ del(r.id).then(function(){toast('HQ excluída');after()})}},
 {label:'Cancelar'}])}}
 ])};it.appendChild(dots);box.appendChild(it)})}
 function cvKey(){try{return localStorage.getItem('hq:cvkey')||''}catch(e){return''}}
-var GENEROS={Action:'Ação',Adventure:'Aventura',Comedy:'Comédia',Drama:'Drama',Fantasy:'Fantasia','Sci-Fi':'Ficção científica',Horror:'Terror',Romance:'Romance','Slice of Life':'Cotidiano',Mystery:'Mistério',Thriller:'Suspense',Supernatural:'Sobrenatural',Historical:'Histórico',Sports:'Esporte',Psychological:'Psicológico',Tragedy:'Tragédia',Mecha:'Mecha',School:'Escolar',Military:'Militar',Crime:'Crime',Superhero:'Super-herói',Martial:'Artes marciais',Demons:'Demônios',Magic:'Magia',Vampires:'Vampiros',Zombies:'Zumbis',Monsters:'Monstros',Gore:'Violência gráfica',Survival:'Sobrevivência','Time Travel':'Viagem no tempo','Post-Apocalyptic':'Pós-apocalíptico',Space:'Espaço',Aliens:'Alienígenas',Ghosts:'Fantasmas',Ninja:'Ninja',Samurai:'Samurai',Pirates:'Piratas',Cooking:'Culinária',Music:'Música',Medical:'Medicina',Philosophical:'Filosófico',Shounen:'Shounen',Shoujo:'Shoujo',Seinen:'Seinen',Josei:'Josei'};
-async function metaMangaDex(title){
-var u='https://api.mangadex.org/manga?limit=8&includes[]=author&includes[]=cover_art&title='+encodeURIComponent(title);
-var r=await fetch(u);if(!r.ok)throw new Error('MangaDex respondeu '+r.status);
-var d=await r.json();
-return (d.data||[]).map(function(m){var a=m.attributes||{};
-var author=(m.relationships||[]).filter(function(x){return x.type==='author'})[0];
-var cover=(m.relationships||[]).filter(function(x){return x.type==='cover_art'})[0];
-var desc=(a.description&&(a.description['pt-br']||a.description.en))||'';
-var _alt=(a.altTitles||[]).filter(function(x){return x['pt-br']})[0];
-return{src:'MangaDex',title:(_alt&&_alt['pt-br'])||(a.title&&(a.title['pt-br']||a.title.en||a.title['ja-ro']||Object.values(a.title)[0]))||title,
-author:author&&author.attributes?author.attributes.name||'':'',year:a.year?String(a.year):'',
-chars:(a.tags||[]).map(function(t){var n=t.attributes&&t.attributes.name?t.attributes.name.en:'';return GENEROS[n]||n}).filter(Boolean).slice(0,8).join(', '),
-desc:desc.replace(/\[Written by[^\]]*\]/g,'').trim().slice(0,600),
-cover:cover&&cover.attributes?'https://uploads.mangadex.org/covers/'+m.id+'/'+cover.attributes.fileName+'.256.jpg':''}})}
-async function metaComicVine(title){
-var k=cvKey();if(!k)return[];
-var u='https://comicvine.gamespot.com/api/search/?api_key='+encodeURIComponent(k)+
-'&format=json&resources=volume&limit=8&field_list=name,start_year,publisher,deck,description,image,count_of_issues&query='+encodeURIComponent(title);
-var r=await fetch(u);if(!r.ok)throw new Error('Comic Vine respondeu '+r.status);
-var d=await r.json();if(d.error&&d.error!=='OK')throw new Error('Comic Vine: '+d.error);
-return (d.results||[]).map(function(v){return{src:'Comic Vine',title:v.name||title,
-author:v.publisher?v.publisher.name||'':'',year:v.start_year?String(v.start_year):'',
-chars:'',desc:String(v.deck||v.description||'').replace(/<[^>]+>/g,'').trim().slice(0,600),
-cover:v.image?v.image.thumb_url||'':''}})}
-async function applyMeta(items,cand){
-var n=0;for(var i=0;i<items.length;i++){var r=items[i],changed=false;
-if(!r.author&&cand.author){r.author=cand.author;changed=true}
-if(!r.year&&cand.year){r.year=cand.year;changed=true}
-if(!r.chars&&cand.chars){r.chars=cand.chars;changed=true}
-if(!r.desc&&cand.desc){r.desc=cand.desc;changed=true}
-if(changed){await put(r);n++}}
-autoBk();return n}
-async function buscarMeta(items,title,after){
-toast('Buscando metadados de '+title+'…');
-var cands=[],errs=[];
-try{cands=cands.concat(await metaMangaDex(title))}catch(e){errs.push(e.message)}
-try{cands=cands.concat(await metaComicVine(title))}catch(e){errs.push(e.message)}
-if(!cands.length){toast(errs.length?'Não consegui buscar: '+errs.join('; '):'Nenhum candidato encontrado para '+title);return}
-openMenu('Metadados de '+title,cands.slice(0,10).map(function(c){
-return{label:c.title+(c.year?' ('+c.year+')':''),sub:c.src+(c.author?' · '+c.author:'')+(c.desc?' — '+c.desc.slice(0,90)+'…':''),
-fn:async function(){var n=await applyMeta(items,c);
-toast(n?'Metadados aplicados em '+n+' edição(ões)':'Nada novo pra preencher');after()}}}))}
-async function completarMeta(st){
-var recs=await all(),series=seriesOf(recs,stMap())
-.filter(function(sr){return sr.items.some(function(r){return !r.author||!r.year})});
-if(!series.length){st.textContent='Todas as séries já têm autor e ano.';return}
-var ok=0,duvidas=[];
-for(var i=0;i<series.length;i++){var sr=series[i];
-st.textContent='Completando metadados: '+(i+1)+' de '+series.length+' — '+sr.title;
-var cands=[];try{cands=cands.concat(await metaMangaDex(sr.title))}catch(e){}
-try{cands=cands.concat(await metaComicVine(sr.title))}catch(e){}
-var exact=cands.filter(function(c){return norm(c.title)===norm(sr.title)});
-if(exact.length===1){await applyMeta(sr.items,exact[0]);ok++}
-else duvidas.push(sr.title);
-await new Promise(function(res){setTimeout(res,350)})}
-st.textContent=ok+' série(s) completada(s) automaticamente.'+
-(duvidas.length?' Para revisar na página da série (Buscar metadados): '+duvidas.join(', ')+'.':'')}
 var libGen=0;
 async function renderLib(){
 var _g=++libGen,body=$('libBody');
