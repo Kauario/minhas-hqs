@@ -35,13 +35,20 @@ _cv.onchange=function(){try{localStorage.setItem('hq:cvkey',_cv.value.trim())}ca
 toast(_cv.value.trim()?'Chave do Comic Vine salva neste aparelho':'Chave removida')}}
 var _cm=$('metaAll');if(_cm)_cm.onclick=function(){completarMeta($('metaSt'))};
 var _ra=$('arcRe');if(_ra)_ra.onclick=async function(){_ra.disabled=true;
-var st=$('metaSt');st.textContent='Reanalisando nomes de arquivo…';
+var st=$('metaSt');st.textContent='Reorganizando pelos nomes…';
 var recs=await all(),n=0;
-for(var i=0;i<recs.length;i++){var r=recs[i];if(r.arc)continue;
-var ag=arcGuess(r.fname||'');
+for(var i=0;i<recs.length;i++){var r=recs[i],ch=false;
+var po=padraoOrdem(r.fname||'')||padraoOrdem(r.title||'');
+if(po){if(r.title!==po.title){r.title=po.title;ch=true}
+if(!r.chapter){r.chapter=po.chapter;ch=true}
+if(!r.arcNum){r.arcNum=po.ordem;ch=true}}
+var dm=String(r.author||'').match(/^(\d{2})-(\d{4})$/);
+if(dm){if(!r.year)r.year=dm[2];r.author='';ch=true}
+if(!r.arc){var ag=arcGuess(r.fname||'');
 if(ag.arc){r.arc=ag.arc;r.arcNum=r.arcNum||ag.arcNum;r.arcTotal=ag.arcTotal;
-r.arcSrc='file';r.arcConf=ag.arcConf;await put(r);n++}}
-st.textContent=n?n+' edição(ões) ganharam arco pelo nome do arquivo.':'Nenhum arco novo encontrado pelos nomes.';
+r.arcSrc='file';r.arcConf=ag.arcConf;ch=true}}
+if(ch){await put(r);n++}}
+st.textContent=n?n+' edição(ões) reorganizadas (título, capítulo, ordem e arco).':'Nada pra reorganizar pelos nomes.';
 _ra.disabled=false;autoBk()};
 $('helpBtn').onclick=function(){$('help').classList.add('on')};
 $('helpX').onclick=function(){$('help').classList.remove('on')};
@@ -140,7 +147,14 @@ async function analyze(file){var buf=await file.arrayBuffer(),list=await pagesOf
 try{var h=await crypto.subtle.digest('SHA-256',buf);hash=Array.prototype.map.call(new Uint8Array(h),function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){}
 return{pages:list.length,cover:await coverOf(list),meta:list.meta||null,hash:hash}}
 async function isDup(hash){if(!hash)return false;var recs=await all();return recs.some(function(r){return r.hash&&r.hash===hash})}
+function padraoOrdem(n){
+var m=String(n||'').replace(/\.(cbr|cbz|rar|zip)$/i,'').replace(/_+/g,' ')
+.match(/^\s*0*(\d+)\s+(.+?)\s+0*(\d+)\s+(?:HQBR|HQB|BR)\s*$/i);
+if(!m)return null;
+return{ordem:m[1],title:m[2].trim(),chapter:m[3]}}
 function guess(n){n=n.replace(/\.(cbr|cbz|rar|zip)$/i,'').replace(/_+/g,' ');
+var po=padraoOrdem(n);
+if(po)return{title:po.title,volume:'',chapter:po.chapter,author:'',arc:'',arcNum:po.ordem,arcTotal:'',arcSrc:'file',arcConf:.9};
 var v=n.match(/\b(?:vol(?:ume)?|v|tomo)\.?\s*0*(\d+)/i),c=n.match(/\b(?:cap(?:[ií]tulo)?|ch(?:apter)?|c|#)\.?\s*0*(\d+(?:\.\d+)?)/i),a=n.match(/\[([^\]]+)\]|\(([^)]+)\)/);
 var t=n.replace(/\[[^\]]*\]|\([^)]*\)/g,'').replace(/\b(?:vol(?:ume)?|v|tomo)\.?\s*\d+/ig,'').replace(/\b(?:cap(?:[ií]tulo)?|ch(?:apter)?|c|#)\.?\s*\d+(?:\.\d+)?/ig,'').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'');
 var ag=arcGuess(n);return{title:t,volume:v?v[1]:'',chapter:c?c[1]:'',author:a?(a[1]||a[2]):'',arc:ag.arc,arcNum:ag.arcNum,arcTotal:ag.arcTotal,arcSrc:ag.arcSrc,arcConf:ag.arcConf}}
