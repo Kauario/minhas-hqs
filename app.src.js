@@ -58,12 +58,15 @@ swatches();apply();
 var _bg=$('bgDlT');if(_bg){_bg.checked=S.bgdl!==false;
 _bg.onchange=function(){S.bgdl=_bg.checked;apply();
 toast(S.bgdl?'Downloads em segundo plano ativados':'Downloads só com o app aberto')}}
-function db(){return new Promise(function(res,rej){var r=indexedDB.open('hq',1);r.onupgradeneeded=function(){r.result.createObjectStore('c',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+var _dbP=null;
+function db(){if(_dbP)return _dbP;return _dbP=new Promise(function(res,rej){var r=indexedDB.open('hq',1);r.onupgradeneeded=function(){r.result.createObjectStore('c',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
 function tx(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('c',mode),q=fn(t.objectStore('c'));t.oncomplete=function(){res(q&&q.result)};t.onerror=function(){rej(t.error)}})})}
-var all=function(){return tx('readonly',function(s){return s.getAll()})};
-var put=function(r){return tx('readwrite',function(s){return s.put(r)})};
-var del=function(id){return tx('readwrite',function(s){return s.delete(id)})};
-var clr=function(){return tx('readwrite',function(s){return s.clear()})};
+var _allC=null;
+var all=function(){if(_allC)return Promise.resolve(_allC);
+return tx('readonly',function(s){return s.getAll()}).then(function(r){_allC=r||[];return _allC})};
+var put=function(r){_allC=null;return tx('readwrite',function(s){return s.put(r)})};
+var del=function(id){_allC=null;return tx('readwrite',function(s){return s.delete(id)})};
+var clr=function(){_allC=null;return tx('readwrite',function(s){return s.clear()})};
 var MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',bmp:'image/bmp'};
 function ext(n){return n.split('.').pop().toLowerCase()}
 function isImg(n){return !!MIME[ext(n)]&&n.indexOf('__MACOSX')<0&&n.split('/').pop()[0]!=='.'}
@@ -109,7 +112,7 @@ if(list.length>5000)list.length=5000;
 if(ci){try{list.meta=parseComicInfo(await ci())}catch(e){}}
 return list;
 }
-async function coverOf(list){try{var b=await list[0].get(),bm=await createImageBitmap(new Blob([b])),w=220,h=Math.round(bm.height*w/bm.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0,w,h);return c.toDataURL('image/jpeg',.7)}catch(e){return ''}}
+async function coverOf(list){try{var b=await list[0].get(),bm=await createImageBitmap(new Blob([b])),w=160,h=Math.round(bm.height*w/bm.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0,w,h);return c.toDataURL('image/jpeg',.65)}catch(e){return ''}}
 async function analyze(file){var buf=await file.arrayBuffer(),list=await pagesOf(buf),hash='';
 try{var h=await crypto.subtle.digest('SHA-256',buf);hash=Array.prototype.map.call(new Uint8Array(h),function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){}
 return{pages:list.length,cover:await coverOf(list),meta:list.meta||null,hash:hash}}
