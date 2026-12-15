@@ -223,6 +223,7 @@ del(r.id).then(function(){toast('HQ excluída');after()})}},
 {label:'Cancelar'}])}}
 ])};it.appendChild(dots);box.appendChild(it)})}
 function cvKey(){try{return localStorage.getItem('hq:cvkey')||''}catch(e){return''}}
+var GENEROS={Action:'Ação',Adventure:'Aventura',Comedy:'Comédia',Drama:'Drama',Fantasy:'Fantasia','Sci-Fi':'Ficção científica',Horror:'Terror',Romance:'Romance','Slice of Life':'Cotidiano',Mystery:'Mistério',Thriller:'Suspense',Supernatural:'Sobrenatural',Historical:'Histórico',Sports:'Esporte',Psychological:'Psicológico',Tragedy:'Tragédia',Mecha:'Mecha',School:'Escolar',Military:'Militar',Crime:'Crime',Superhero:'Super-herói',Martial:'Artes marciais',Demons:'Demônios',Magic:'Magia',Vampires:'Vampiros',Zombies:'Zumbis',Monsters:'Monstros',Gore:'Violência gráfica',Survival:'Sobrevivência','Time Travel':'Viagem no tempo','Post-Apocalyptic':'Pós-apocalíptico',Space:'Espaço',Aliens:'Alienígenas',Ghosts:'Fantasmas',Ninja:'Ninja',Samurai:'Samurai',Pirates:'Piratas',Cooking:'Culinária',Music:'Música',Medical:'Medicina',Philosophical:'Filosófico',Shounen:'Shounen',Shoujo:'Shoujo',Seinen:'Seinen',Josei:'Josei'};
 async function metaMangaDex(title){
 var u='https://api.mangadex.org/manga?limit=8&includes[]=author&includes[]=cover_art&title='+encodeURIComponent(title);
 var r=await fetch(u);if(!r.ok)throw new Error('MangaDex respondeu '+r.status);
@@ -231,9 +232,10 @@ return (d.data||[]).map(function(m){var a=m.attributes||{};
 var author=(m.relationships||[]).filter(function(x){return x.type==='author'})[0];
 var cover=(m.relationships||[]).filter(function(x){return x.type==='cover_art'})[0];
 var desc=(a.description&&(a.description['pt-br']||a.description.en))||'';
-return{src:'MangaDex',title:(a.title&&(a.title.en||a.title['ja-ro']||Object.values(a.title)[0]))||title,
+var _alt=(a.altTitles||[]).filter(function(x){return x['pt-br']})[0];
+return{src:'MangaDex',title:(_alt&&_alt['pt-br'])||(a.title&&(a.title['pt-br']||a.title.en||a.title['ja-ro']||Object.values(a.title)[0]))||title,
 author:author&&author.attributes?author.attributes.name||'':'',year:a.year?String(a.year):'',
-chars:(a.tags||[]).map(function(t){return t.attributes&&t.attributes.name?t.attributes.name.en:''}).filter(Boolean).slice(0,8).join(', '),
+chars:(a.tags||[]).map(function(t){var n=t.attributes&&t.attributes.name?t.attributes.name.en:'';return GENEROS[n]||n}).filter(Boolean).slice(0,8).join(', '),
 desc:desc.replace(/\[Written by[^\]]*\]/g,'').trim().slice(0,600),
 cover:cover&&cover.attributes?'https://uploads.mangadex.org/covers/'+m.id+'/'+cover.attributes.fileName+'.256.jpg':''}})}
 async function metaComicVine(title){
